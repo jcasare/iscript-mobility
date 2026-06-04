@@ -12,8 +12,8 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Satoshi', ...defaultTheme.fontFamily.sans],
-                display: ['Satoshi', ...defaultTheme.fontFamily.sans],
+                sans: ['Onest', ...defaultTheme.fontFamily.sans],
+                display: ['Onest', ...defaultTheme.fontFamily.sans],
                 mono: ['JetBrains Mono', ...defaultTheme.fontFamily.mono],
             },
             fontSize: {
