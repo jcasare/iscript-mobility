@@ -37,6 +37,8 @@ class Lead extends Model
         'monthly_income_currency',
         'downpayment_minor',
         'downpayment_currency',
+        'emergency_contact_name',
+        'emergency_contact_phone',
         'vehicle_preference',
         'notes',
         'signature_text',

@@ -70,6 +70,8 @@ const form = useForm({
     occupation: '',
     monthly_income_major: '' as string,
     downpayment_major: '' as string,
+    emergency_contact_name: '',
+    emergency_contact_phone: '',
     signature_text: '',
     documents: {
         selfie: null as File | null,
@@ -133,11 +135,16 @@ function guarantorValid(i: number): boolean {
     return props.documentKinds.guarantor.every((d) => g.documents[d.value] !== null);
 }
 
+const emergencyContactValid = computed(
+    () => form.emergency_contact_name.trim().length > 0 && form.emergency_contact_phone.trim().length >= 7,
+);
+
 const step1Valid = computed(
     () =>
         form.signature_text.trim().length > 0 &&
         applicantDocsValid.value &&
         downpaymentValid.value &&
+        emergencyContactValid.value &&
         consentApplicant.value,
 );
 const step2Valid = computed(() => guarantorValid(0) && consentGuarantor1.value);
@@ -197,6 +204,8 @@ interface PersistedShape {
     occupation: string;
     monthly_income_major: string;
     downpayment_major: string;
+    emergency_contact_name: string;
+    emergency_contact_phone: string;
     signature_text: string;
     extra_labels: string[];
     guarantors: PersistedGuarantor[];
@@ -209,6 +218,8 @@ function snapshot(): PersistedShape {
         occupation: form.occupation,
         monthly_income_major: form.monthly_income_major,
         downpayment_major: form.downpayment_major,
+        emergency_contact_name: form.emergency_contact_name,
+        emergency_contact_phone: form.emergency_contact_phone,
         signature_text: form.signature_text,
         extra_labels: form.extras.map((e) => e.label),
         guarantors: form.guarantors.map((g) => ({
@@ -235,6 +246,8 @@ function restore(data: PersistedShape) {
     form.occupation = data.occupation ?? '';
     form.monthly_income_major = data.monthly_income_major ?? '';
     form.downpayment_major = data.downpayment_major ?? '';
+    form.emergency_contact_name = data.emergency_contact_name ?? '';
+    form.emergency_contact_phone = data.emergency_contact_phone ?? '';
     form.signature_text = data.signature_text ?? '';
     form.extras = (data.extra_labels ?? []).map((label) => ({ label, file: null }));
     data.guarantors?.forEach((g, i) => {
@@ -411,6 +424,53 @@ watch(
                                         class="block w-full rounded-xl bg-muted/40 px-4 py-3 pl-14 text-sm tabular-nums text-foreground placeholder:text-muted-foreground/60 focus:bg-muted/70"
                                     />
                                 </div>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <!-- Emergency contact (required for W&P drivers) -->
+                    <fieldset class="space-y-6">
+                        <legend class="text-[10px] uppercase tracking-[0.18em] text-muted-foreground sm:text-xs">
+                            Emergency contact
+                        </legend>
+                        <p class="-mt-3 text-xs leading-relaxed text-muted-foreground">
+                            Someone we can reach if we can't reach you. Best to pick a family member or close
+                            friend who knows about this application.
+                        </p>
+                        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                            <div class="space-y-2">
+                                <label for="emergency-name" class="block text-xs font-medium text-foreground">
+                                    Full name <span class="text-destructive">*</span>
+                                </label>
+                                <input
+                                    id="emergency-name"
+                                    v-model="form.emergency_contact_name"
+                                    type="text"
+                                    autocomplete="name"
+                                    placeholder="Akosua Mensah"
+                                    :aria-invalid="!!form.errors.emergency_contact_name"
+                                    class="block w-full rounded-xl bg-muted/40 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:bg-muted/70"
+                                />
+                                <p v-if="form.errors.emergency_contact_name" class="text-xs text-destructive">
+                                    {{ form.errors.emergency_contact_name }}
+                                </p>
+                            </div>
+                            <div class="space-y-2">
+                                <label for="emergency-phone" class="block text-xs font-medium text-foreground">
+                                    Phone number <span class="text-destructive">*</span>
+                                </label>
+                                <input
+                                    id="emergency-phone"
+                                    v-model="form.emergency_contact_phone"
+                                    type="tel"
+                                    autocomplete="tel"
+                                    placeholder="+233 24 000 0000"
+                                    :aria-invalid="!!form.errors.emergency_contact_phone"
+                                    class="block w-full rounded-xl bg-muted/40 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:bg-muted/70"
+                                />
+                                <p v-if="form.errors.emergency_contact_phone" class="text-xs text-destructive">
+                                    {{ form.errors.emergency_contact_phone }}
+                                </p>
                             </div>
                         </div>
                     </fieldset>

@@ -34,6 +34,10 @@ class CompleteLeadKycRequest extends FormRequest
             // Downpayment is required and must clear the floor.
             'downpayment_minor' => ['required', 'integer', 'min:'.self::MIN_DOWNPAYMENT_MINOR],
 
+            // Emergency contact required for the W&P driver onboarding.
+            'emergency_contact_name' => ['required', 'string', 'max:255'],
+            'emergency_contact_phone' => ['required', 'string', 'min:7', 'max:32'],
+
             'signature_text' => ['required', 'string', 'max:255'],
 
             'documents' => ['required', 'array'],

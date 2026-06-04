@@ -48,6 +48,8 @@ class LeadIntakeService
             'monthly_income_currency' => $payload['monthly_income_currency'] ?? $defaultCurrency,
             'downpayment_minor' => $payload['downpayment_minor'] ?? null,
             'downpayment_currency' => $payload['downpayment_currency'] ?? $defaultCurrency,
+            'emergency_contact_name' => $payload['emergency_contact_name'] ?? null,
+            'emergency_contact_phone' => $payload['emergency_contact_phone'] ?? null,
             'vehicle_preference' => $payload['vehicle_preference'] ?? null,
             'notes' => $payload['notes'] ?? null,
         ]);
@@ -88,6 +90,12 @@ class LeadIntakeService
             if (isset($payload['downpayment_minor']) && $payload['downpayment_minor'] !== null && $payload['downpayment_minor'] !== '') {
                 $updates['downpayment_minor'] = (int) $payload['downpayment_minor'];
                 $updates['downpayment_currency'] = (string) config('branding.default_currency');
+            }
+            if (! empty($payload['emergency_contact_name'])) {
+                $updates['emergency_contact_name'] = $payload['emergency_contact_name'];
+            }
+            if (! empty($payload['emergency_contact_phone'])) {
+                $updates['emergency_contact_phone'] = $payload['emergency_contact_phone'];
             }
             $lead->update($updates);
 

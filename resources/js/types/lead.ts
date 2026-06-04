@@ -35,6 +35,10 @@ export interface Lead {
     occupation: string | null;
     monthly_income_minor: number | null;
     monthly_income_currency: string | null;
+    downpayment_minor: number | null;
+    downpayment_currency: string | null;
+    emergency_contact_name: string | null;
+    emergency_contact_phone: string | null;
     vehicle_preference: string | null;
     vehicle_label: string | null;
     notes: string | null;

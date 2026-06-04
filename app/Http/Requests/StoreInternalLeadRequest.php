@@ -36,6 +36,8 @@ class StoreInternalLeadRequest extends FormRequest
             'monthly_income_currency' => ['nullable', 'string', 'size:3'],
             'downpayment_minor' => ['nullable', 'integer', 'min:0'],
             'downpayment_currency' => ['nullable', 'string', 'size:3'],
+            'emergency_contact_name' => ['nullable', 'string', 'max:255'],
+            'emergency_contact_phone' => ['nullable', 'string', 'min:7', 'max:32'],
             'vehicle_preference' => ['nullable', 'string', 'max:255'],
             'notes' => ['nullable', 'string', 'max:2000'],
             'assigned_to_user_id' => ['nullable', 'integer', 'exists:users,id'],
