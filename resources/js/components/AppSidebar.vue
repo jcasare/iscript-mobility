@@ -2,10 +2,13 @@
 import NavMain from '@/components/NavMain.vue';
 import NavUser from '@/components/NavUser.vue';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
-import { type NavItem } from '@/types';
-import { Link } from '@inertiajs/vue3';
-import { Inbox, LayoutGrid } from 'lucide-vue-next';
+import { type NavItem, type SharedData } from '@/types';
+import { Link, usePage } from '@inertiajs/vue3';
+import { Inbox, LayoutGrid, Users } from 'lucide-vue-next';
+import { computed } from 'vue';
 import AppLogo from './AppLogo.vue';
+
+const page = usePage<SharedData>();
 
 const workspaceNavItems: NavItem[] = [
     {
@@ -19,6 +22,23 @@ const workspaceNavItems: NavItem[] = [
         icon: Inbox,
     },
 ];
+
+const adminRoles = ['super_admin', 'admin'];
+const isAdmin = computed(() =>
+    (page.props.auth?.user?.roles ?? []).some((r) => adminRoles.includes(r)),
+);
+
+const teamNavItems = computed<NavItem[]>(() =>
+    isAdmin.value
+        ? [
+              {
+                  title: 'Staff',
+                  href: '/staff',
+                  icon: Users,
+              },
+          ]
+        : [],
+);
 </script>
 
 <template>
@@ -37,6 +57,7 @@ const workspaceNavItems: NavItem[] = [
 
         <SidebarContent>
             <NavMain :items="workspaceNavItems" label="Workspace" />
+            <NavMain v-if="teamNavItems.length" :items="teamNavItems" label="Team" />
         </SidebarContent>
 
         <SidebarFooter>
