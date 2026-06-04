@@ -75,6 +75,29 @@ jobs:
       - name: Install Composer dependencies
         run: composer install --no-interaction --no-progress --prefer-dist
 
+      - name: Write test .env (force Postgres on 127.0.0.1)
+        run: |
+          cat > .env <<'EOF'
+          APP_NAME="iScript Autos (CI)"
+          APP_ENV=testing
+          APP_KEY=base64:wlIcsX9StGOZTOzaQbZcF45+TZTb56hCH2yK7cjUkKE=
+          APP_DEBUG=false
+          APP_URL=http://localhost
+          DB_CONNECTION=pgsql
+          DB_HOST=127.0.0.1
+          DB_PORT=5432
+          DB_DATABASE=iscript_ci
+          DB_USERNAME=ci
+          DB_PASSWORD=ci
+          SESSION_DRIVER=array
+          CACHE_STORE=array
+          QUEUE_CONNECTION=sync
+          MAIL_MAILER=array
+          BROADCAST_CONNECTION=log
+          DOCUMENTS_DISK=local
+          BCRYPT_ROUNDS=4
+          EOF
+
       - name: Pint (code style)
         run: ./vendor/bin/pint --test
 
