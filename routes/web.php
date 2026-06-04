@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\LeadController;
+use App\Http\Controllers\StaffController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -50,6 +51,19 @@ Route::middleware(['auth', 'verified', 'role:super_admin|admin|manager|agent'])
         Route::get('guarantor-documents/{document}/download', [LeadController::class, 'downloadGuarantorDocument'])
             ->name('guarantor-documents.download');
     });
+
+// ----- Staff + impersonation -------------------------------------------
+Route::middleware(['auth', 'verified', 'role:super_admin|admin'])
+    ->group(function () {
+        Route::get('staff', [StaffController::class, 'index'])->name('staff.index');
+        Route::post('staff/{user}/impersonate', [StaffController::class, 'impersonate'])
+            ->name('staff.impersonate');
+    });
+
+// Available to anyone currently impersonated so they can always exit.
+Route::middleware(['auth'])
+    ->post('impersonate/leave', [StaffController::class, 'leaveImpersonation'])
+    ->name('impersonate.leave');
 
 require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';

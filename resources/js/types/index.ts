@@ -1,7 +1,25 @@
 import type { LucideIcon } from 'lucide-vue-next';
 
+export interface AuthUser {
+    id: number;
+    name: string;
+    email: string;
+    roles: string[];
+}
+
 export interface Auth {
-    user: User;
+    user: AuthUser | null;
+}
+
+export interface ImpersonatorRef {
+    id: number;
+    name: string;
+    email: string;
+}
+
+export interface Impersonation {
+    active: boolean;
+    impersonator: ImpersonatorRef | null;
 }
 
 export interface BreadcrumbItem {
@@ -35,6 +53,7 @@ export interface SharedData {
     name: string;
     quote: { message: string; author: string };
     auth: Auth;
+    impersonation: Impersonation;
     branding: Branding;
     flash: FlashMessages;
     errors: Record<string, string>;
