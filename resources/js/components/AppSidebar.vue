@@ -4,7 +4,7 @@ import NavUser from '@/components/NavUser.vue';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
-import { Inbox, LayoutGrid, Users } from 'lucide-vue-next';
+import { Bug, Inbox, LayoutGrid, Users } from 'lucide-vue-next';
 import { computed } from 'vue';
 import AppLogo from './AppLogo.vue';
 
@@ -35,6 +35,11 @@ const teamNavItems = computed<NavItem[]>(() =>
                   title: 'Staff',
                   href: '/staff',
                   icon: Users,
+              },
+              {
+                  title: 'Bug reports',
+                  href: '/bug-reports',
+                  icon: Bug,
               },
           ]
         : [],

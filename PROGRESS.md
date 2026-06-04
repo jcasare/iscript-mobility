@@ -119,10 +119,10 @@ iscript-mobility/
 | 15 | Work & Pay KYC wizard (`/apply/{lead}/continue`) | ✅ done |
 | 13 | Initial git commit + push to GitHub (main + branch workflow) | ✅ done |
 | 8 | Internal lead dashboard (`feature/internal-lead-dashboard` branch, awaiting merge) | ✅ done |
-| 9 | In-app bug reporter + Sentry wiring | ⏳ pending |
-| 10 | Impersonation audit + UI banner | ⏳ pending |
-| 11 | GitHub Actions CI workflow | ⏳ pending |
-| 12 | README (Sail + Herd onboarding) | ⏳ pending |
+| 9 | In-app bug reporter + Sentry wiring (`feature/bug-reporter`) | ✅ done |
+| 10 | Impersonation audit + UI banner | ✅ done |
+| 11 | GitHub Actions CI workflow | ✅ done |
+| 12 | README (Sail + Herd onboarding) | ✅ done |
 | 16 | Cross-device email resume link | ⏳ deferred |
 
 ### Subsequent phases (from [PLAN.md](./PLAN.md))
