@@ -1,0 +1,42 @@
+<?php
+
+use App\Http\Controllers\LeadController;
+use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
+
+Route::get('/', function () {
+    return Inertia::render('Welcome');
+})->name('home');
+
+Route::get('dashboard', function () {
+    return Inertia::render('Dashboard');
+})->middleware(['auth', 'verified'])->name('dashboard');
+
+// ----- Public lead intake -------------------------------------------------
+Route::get('apply', [LeadController::class, 'apply'])->name('apply');
+Route::post('apply', [LeadController::class, 'submitApplication'])
+    ->middleware('throttle:6,1')
+    ->name('apply.store');
+Route::get('apply/thanks', [LeadController::class, 'applyThanks'])->name('apply.thanks');
+
+// Work & Pay KYC continuation (signed URLs, valid 7 days).
+Route::get('apply/{lead}/continue', [LeadController::class, 'continueApplication'])
+    ->middleware('signed')
+    ->name('apply.continue');
+Route::post('apply/{lead}/complete', [LeadController::class, 'completeApplication'])
+    ->middleware(['signed', 'throttle:6,1'])
+    ->name('apply.complete');
+
+// ----- Internal lead management ------------------------------------------
+Route::middleware(['auth', 'verified', 'role:super_admin|admin|manager|agent'])
+    ->group(function () {
+        Route::get('leads', [LeadController::class, 'index'])->name('leads.index');
+        Route::get('leads/create', [LeadController::class, 'create'])->name('leads.create');
+        Route::post('leads', [LeadController::class, 'store'])->name('leads.store');
+        Route::get('leads/{lead}', [LeadController::class, 'show'])->name('leads.show');
+        Route::post('leads/{lead}/status', [LeadController::class, 'updateStatus'])
+            ->name('leads.status');
+    });
+
+require __DIR__.'/settings.php';
+require __DIR__.'/auth.php';

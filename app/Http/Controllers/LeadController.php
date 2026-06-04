@@ -1,0 +1,280 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Enums\DocumentKind;
+use App\Enums\LeadStatus;
+use App\Enums\LeadType;
+use App\Http\Requests\CompleteLeadKycRequest;
+use App\Http\Requests\StoreInternalLeadRequest;
+use App\Http\Requests\StoreLeadRequest;
+use App\Http\Requests\UpdateLeadStatusRequest;
+use App\Models\Lead;
+use App\Models\User;
+use App\Services\LeadIntakeService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\URL;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class LeadController extends Controller
+{
+    // ---- Public --------------------------------------------------------
+
+    public function apply(): Response
+    {
+        $vehicles = collect((array) config('inventory.vehicles'))
+            ->push(['value' => 'other', 'label' => 'Other or not sure yet'])
+            ->values()
+            ->all();
+
+        return Inertia::render('Apply', [
+            'leadTypes' => $this->leadTypeOptions(),
+            'defaultCurrency' => config('branding.default_currency'),
+            'vehicles' => $vehicles,
+        ]);
+    }
+
+    public function submitApplication(StoreLeadRequest $request, LeadIntakeService $intake): RedirectResponse
+    {
+        $lead = $intake->createBasicLead($request->validated());
+
+        if ($lead->lead_type === LeadType::WorkAndPay) {
+            return redirect()->to(
+                URL::temporarySignedRoute('apply.continue', now()->addDays(7), ['lead' => $lead->id]),
+            );
+        }
+
+        return redirect()
+            ->route('apply.thanks')
+            ->with('lead_type', $lead->lead_type->value);
+    }
+
+    public function continueApplication(Lead $lead): Response|RedirectResponse
+    {
+        if ($lead->lead_type !== LeadType::WorkAndPay) {
+            return redirect()->route('apply.thanks');
+        }
+
+        if ($lead->signed_at !== null) {
+            return redirect()->route('apply.thanks');
+        }
+
+        return Inertia::render('ApplyContinue', [
+            'lead' => [
+                'id' => $lead->id,
+                'name' => $lead->name,
+                'phone' => $lead->phone,
+                'email' => $lead->email,
+                'region' => $lead->region,
+                'vehicle_preference' => $lead->vehicle_preference,
+            ],
+            'completeUrl' => URL::temporarySignedRoute(
+                'apply.complete',
+                now()->addDays(7),
+                ['lead' => $lead->id],
+            ),
+            'documentKinds' => [
+                'applicant' => collect(DocumentKind::applicantWorkAndPaySet())
+                    ->map(fn (DocumentKind $k) => ['value' => $k->value, 'label' => $k->label()])
+                    ->values(),
+                'guarantor' => collect(DocumentKind::guarantorSet())
+                    ->map(fn (DocumentKind $k) => ['value' => $k->value, 'label' => $k->label()])
+                    ->values(),
+            ],
+            'maxFileKb' => config('uploads.max_file_kb'),
+            'acceptedMimes' => config('uploads.mimes'),
+        ]);
+    }
+
+    public function completeApplication(CompleteLeadKycRequest $request, Lead $lead, LeadIntakeService $intake): RedirectResponse
+    {
+        if ($lead->lead_type !== LeadType::WorkAndPay) {
+            return redirect()->route('apply.thanks');
+        }
+
+        if ($lead->signed_at !== null) {
+            return redirect()->route('apply.thanks');
+        }
+
+        $data = $request->validated();
+
+        $documents = collect(DocumentKind::applicantWorkAndPaySet())
+            ->mapWithKeys(fn (DocumentKind $k) => [$k->value => $request->file("documents.{$k->value}")])
+            ->all();
+
+        $extras = collect($data['extras'] ?? [])
+            ->map(fn (array $e, int $i) => [
+                'label' => $e['label'] ?? null,
+                'file' => $request->file("extras.{$i}.file"),
+            ])
+            ->all();
+
+        $guarantors = collect($data['guarantors'] ?? [])
+            ->map(function (array $g, int $i) use ($request) {
+                $files = collect(DocumentKind::guarantorSet())
+                    ->mapWithKeys(fn (DocumentKind $k) => [
+                        $k->value => $request->file("guarantors.{$i}.documents.{$k->value}"),
+                    ])
+                    ->all();
+
+                $gExtras = collect($g['extras'] ?? [])
+                    ->map(fn (array $e, int $j) => [
+                        'label' => $e['label'] ?? null,
+                        'file' => $request->file("guarantors.{$i}.extras.{$j}.file"),
+                    ])
+                    ->all();
+
+                return [
+                    'name' => $g['name'],
+                    'phone' => $g['phone'],
+                    'email' => $g['email'] ?? null,
+                    'address' => $g['address'],
+                    'occupation' => $g['occupation'] ?? null,
+                    'relationship' => $g['relationship'] ?? null,
+                    'signature_text' => $g['signature_text'],
+                    'documents' => $files,
+                    'extras' => $gExtras,
+                ];
+            })
+            ->all();
+
+        $intake->attachKyc($lead, $data, $documents, $extras, $guarantors);
+
+        return redirect()
+            ->route('apply.thanks')
+            ->with('lead_type', LeadType::WorkAndPay->value);
+    }
+
+    public function applyThanks(Request $request): Response|RedirectResponse
+    {
+        $leadType = $request->session()->get('lead_type');
+
+        if ($leadType === null) {
+            return redirect()->route('apply');
+        }
+
+        return Inertia::render('ApplyThanks', [
+            'leadType' => $leadType,
+        ]);
+    }
+
+    // ---- Internal ------------------------------------------------------
+
+    public function index(Request $request): Response
+    {
+        $status = $request->string('status')->toString();
+        $type = $request->string('type')->toString();
+        $search = $request->string('q')->toString();
+
+        $leads = Lead::query()
+            ->when($status !== '', fn ($q) => $q->where('status', $status))
+            ->when($type !== '', fn ($q) => $q->where('lead_type', $type))
+            ->when($search !== '', fn ($q) => $q->where(function ($q) use ($search) {
+                $q->where('name', 'ilike', "%{$search}%")
+                    ->orWhere('email', 'ilike', "%{$search}%")
+                    ->orWhere('phone', 'ilike', "%{$search}%");
+            }))
+            ->with('assignedTo:id,name')
+            ->latest('id')
+            ->paginate(20)
+            ->withQueryString();
+
+        return Inertia::render('Leads/Index', [
+            'leads' => $leads,
+            'filters' => [
+                'status' => $status,
+                'type' => $type,
+                'q' => $search,
+            ],
+            'statuses' => $this->statusOptions(),
+            'types' => $this->leadTypeOptions(),
+        ]);
+    }
+
+    public function create(): Response
+    {
+        return Inertia::render('Leads/Create', [
+            'leadTypes' => $this->leadTypeOptions(),
+            'statuses' => $this->statusOptions(),
+            'assignableUsers' => User::query()
+                ->role(['super_admin', 'admin', 'manager', 'agent'])
+                ->orderBy('name')
+                ->get(['id', 'name']),
+            'defaultCurrency' => config('branding.default_currency'),
+        ]);
+    }
+
+    public function store(StoreInternalLeadRequest $request, LeadIntakeService $intake): RedirectResponse
+    {
+        $data = $request->validated();
+
+        $lead = $intake->createBasicLead($data);
+
+        if (! empty($data['assigned_to_user_id'])) {
+            $lead->update(['assigned_to_user_id' => $data['assigned_to_user_id']]);
+        }
+
+        if (! empty($data['status'])) {
+            $lead->update(['status' => $data['status']]);
+        }
+
+        return redirect()->route('leads.show', $lead);
+    }
+
+    public function show(Lead $lead): Response
+    {
+        $lead->load([
+            'assignedTo:id,name',
+            'statusChanges' => fn ($q) => $q->orderByDesc('created_at'),
+            'statusChanges.changedBy:id,name',
+        ]);
+
+        return Inertia::render('Leads/Show', [
+            'lead' => $lead,
+            'nextAllowed' => collect($lead->status->nextAllowed())
+                ->map(fn (LeadStatus $s) => ['value' => $s->value, 'label' => $s->label()])
+                ->values(),
+        ]);
+    }
+
+    public function updateStatus(UpdateLeadStatusRequest $request, Lead $lead): RedirectResponse
+    {
+        $lead->statusChangeReason = $request->input('reason');
+
+        $next = LeadStatus::from($request->validated('status'));
+
+        $lead->status = $next;
+
+        if ($next === LeadStatus::Converted) {
+            $lead->converted_at = now();
+        }
+
+        if ($next === LeadStatus::Rejected) {
+            $lead->rejected_at = now();
+        }
+
+        $lead->save();
+
+        return redirect()->route('leads.show', $lead);
+    }
+
+    // ---- Helpers -------------------------------------------------------
+
+    private function leadTypeOptions(): array
+    {
+        return collect(LeadType::cases())->map(fn (LeadType $t) => [
+            'value' => $t->value,
+            'label' => $t->label(),
+        ])->values()->all();
+    }
+
+    private function statusOptions(): array
+    {
+        return collect(LeadStatus::cases())->map(fn (LeadStatus $s) => [
+            'value' => $s->value,
+            'label' => $s->label(),
+        ])->values()->all();
+    }
+}

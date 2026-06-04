@@ -1,0 +1,34 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\DocumentKind;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class LeadDocument extends Model
+{
+    protected $fillable = [
+        'lead_id',
+        'kind',
+        'description',
+        'disk',
+        'path',
+        'original_filename',
+        'mime',
+        'size_bytes',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'kind' => DocumentKind::class,
+            'size_bytes' => 'integer',
+        ];
+    }
+
+    public function lead(): BelongsTo
+    {
+        return $this->belongsTo(Lead::class);
+    }
+}

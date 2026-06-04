@@ -1,0 +1,42 @@
+<?php
+
+namespace App\Http\Requests;
+
+use App\Enums\LeadStatus;
+use App\Enums\LeadType;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class StoreInternalLeadRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        /** @var \App\Models\User|null $user */
+        $user = $this->user();
+
+        return $user !== null && $user->hasAnyRole(['super_admin', 'admin', 'manager', 'agent']);
+    }
+
+    public function rules(): array
+    {
+        return [
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['nullable', 'email', 'max:255'],
+            'phone' => ['required', 'string', 'min:7', 'max:32'],
+            'lead_type' => ['required', Rule::enum(LeadType::class)],
+            'status' => ['nullable', Rule::in([
+                LeadStatus::New->value,
+                LeadStatus::Contacted->value,
+                LeadStatus::Interview->value,
+            ])],
+            'source' => ['nullable', 'string', 'max:64'],
+            'region' => ['nullable', 'string', 'max:64'],
+            'occupation' => ['nullable', 'string', 'max:255'],
+            'monthly_income_minor' => ['nullable', 'integer', 'min:0'],
+            'monthly_income_currency' => ['nullable', 'string', 'size:3'],
+            'vehicle_preference' => ['nullable', 'string', 'max:255'],
+            'notes' => ['nullable', 'string', 'max:2000'],
+            'assigned_to_user_id' => ['nullable', 'integer', 'exists:users,id'],
+        ];
+    }
+}

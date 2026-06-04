@@ -1,0 +1,202 @@
+@import url('https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700,900&f[]=jetbrains-mono@400,500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    :root {
+        --font-sans: 'Satoshi', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+        --font-signature: 'Caveat', cursive;
+
+        --background: 40 25% 97%;
+        --foreground: 30 9% 11%;
+
+        --card: 40 22% 99%;
+        --card-foreground: 30 9% 11%;
+
+        --popover: 40 22% 99%;
+        --popover-foreground: 30 9% 11%;
+
+        --primary: 30 9% 11%;
+        --primary-foreground: 40 25% 97%;
+
+        --secondary: 40 12% 93%;
+        --secondary-foreground: 30 9% 11%;
+
+        --muted: 40 14% 94%;
+        --muted-foreground: 30 6% 42%;
+
+        --accent: 225 78% 40%;
+        --accent-foreground: 0 0% 100%;
+
+        --destructive: 5 75% 50%;
+        --destructive-foreground: 0 0% 100%;
+
+        --success: 145 50% 38%;
+        --success-foreground: 0 0% 100%;
+
+        --warning: 35 92% 50%;
+        --warning-foreground: 30 9% 11%;
+
+        --border: 30 10% 88%;
+        --input: 30 10% 86%;
+        --ring: 225 78% 40%;
+
+        --brand: 225 78% 40%;
+        --brand-foreground: 0 0% 100%;
+        --brand-2: 207 75% 52%;
+
+        --status-new: 30 4% 50%;
+        --status-contacted: 188 72% 42%;
+        --status-interview: 35 92% 50%;
+        --status-qualified: 270 65% 60%;
+        --status-rejected: 5 75% 50%;
+        --status-converted: 145 55% 40%;
+
+        --radius: 0.625rem;
+
+        --sidebar-background: 40 18% 95%;
+        --sidebar-foreground: 30 9% 18%;
+        --sidebar-primary: 30 9% 11%;
+        --sidebar-primary-foreground: 40 25% 97%;
+        --sidebar-accent: 40 14% 90%;
+        --sidebar-accent-foreground: 30 9% 11%;
+        --sidebar-border: 30 10% 86%;
+        --sidebar-ring: 25 80% 56%;
+    }
+
+    .dark {
+        --background: 30 11% 5%;
+        --foreground: 40 20% 92%;
+
+        --card: 30 10% 7%;
+        --card-foreground: 40 20% 92%;
+
+        --popover: 30 10% 7%;
+        --popover-foreground: 40 20% 92%;
+
+        --primary: 40 20% 92%;
+        --primary-foreground: 30 11% 5%;
+
+        --secondary: 30 8% 13%;
+        --secondary-foreground: 40 20% 92%;
+
+        --muted: 30 7% 11%;
+        --muted-foreground: 40 10% 62%;
+
+        --accent: 212 85% 58%;
+        --accent-foreground: 30 11% 5%;
+
+        --destructive: 5 70% 55%;
+        --destructive-foreground: 0 0% 100%;
+
+        --success: 145 48% 45%;
+        --success-foreground: 30 11% 5%;
+
+        --warning: 35 90% 55%;
+        --warning-foreground: 30 11% 5%;
+
+        --border: 30 8% 15%;
+        --input: 30 8% 18%;
+        --ring: 212 85% 58%;
+
+        --brand: 212 85% 58%;
+        --brand-foreground: 30 11% 5%;
+        --brand-2: 207 75% 64%;
+
+        --status-new: 30 5% 60%;
+        --status-contacted: 188 65% 54%;
+        --status-interview: 35 90% 58%;
+        --status-qualified: 270 60% 68%;
+        --status-rejected: 5 70% 58%;
+        --status-converted: 145 50% 52%;
+
+        --sidebar-background: 30 10% 6%;
+        --sidebar-foreground: 40 18% 88%;
+        --sidebar-primary: 40 20% 92%;
+        --sidebar-primary-foreground: 30 11% 5%;
+        --sidebar-accent: 30 9% 12%;
+        --sidebar-accent-foreground: 40 20% 92%;
+        --sidebar-border: 30 8% 14%;
+        --sidebar-ring: 25 86% 60%;
+    }
+}
+
+@layer base {
+    * {
+        @apply border-border;
+    }
+
+    html {
+        font-feature-settings:
+            'ss01' on,
+            'cv01' on,
+            'cv11' on;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-rendering: optimizeLegibility;
+    }
+
+    body {
+        @apply bg-background text-foreground;
+        font-family: var(--font-sans);
+        font-feature-settings:
+            'ss01' on,
+            'cv01' on;
+    }
+
+    .font-mono,
+    code,
+    pre,
+    kbd,
+    samp {
+        font-family: var(--font-mono);
+    }
+
+    .font-signature {
+        font-family: var(--font-signature);
+        font-weight: 600;
+    }
+
+    .tabular-nums {
+        font-variant-numeric: tabular-nums;
+        font-feature-settings: 'tnum';
+    }
+
+    /* Focus ring: uses brand accent at every meaningful focus moment. */
+    :focus-visible {
+        @apply outline-none ring-2 ring-offset-2 ring-offset-background;
+        --tw-ring-color: hsl(var(--ring));
+    }
+
+    /* Selection: uses brand at low alpha. */
+    ::selection {
+        background-color: hsl(var(--brand) / 0.22);
+        color: hsl(var(--foreground));
+    }
+
+    /* Honest scrollbars in dark mode so the canvas stays calm. */
+    .dark *::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+    }
+    .dark *::-webkit-scrollbar-thumb {
+        background-color: hsl(var(--muted));
+        border-radius: 9999px;
+    }
+    .dark *::-webkit-scrollbar-thumb:hover {
+        background-color: hsl(var(--muted-foreground) / 0.4);
+    }
+}
+
+@layer utilities {
+    .text-balance {
+        text-wrap: balance;
+    }
+    .text-pretty {
+        text-wrap: pretty;
+    }
+}
