@@ -50,9 +50,7 @@ class LeadController extends Controller
             );
         }
 
-        return redirect()
-            ->route('apply.thanks')
-            ->with('lead_type', $lead->lead_type->value);
+        return redirect()->route('apply.thanks', ['type' => $lead->lead_type->value]);
     }
 
     public function continueApplication(Lead $lead): Response|RedirectResponse
@@ -146,16 +144,15 @@ class LeadController extends Controller
 
         $intake->attachKyc($lead, $data, $documents, $extras, $guarantors);
 
-        return redirect()
-            ->route('apply.thanks')
-            ->with('lead_type', LeadType::WorkAndPay->value);
+        return redirect()->route('apply.thanks', ['type' => LeadType::WorkAndPay->value]);
     }
 
     public function applyThanks(Request $request): Response|RedirectResponse
     {
-        $leadType = $request->session()->get('lead_type');
+        $leadType = $request->query('type');
+        $valid = array_map(fn (LeadType $t) => $t->value, LeadType::cases());
 
-        if ($leadType === null) {
+        if (! is_string($leadType) || ! in_array($leadType, $valid, true)) {
             return redirect()->route('apply');
         }
 

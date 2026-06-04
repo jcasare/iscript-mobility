@@ -34,6 +34,8 @@ class StoreInternalLeadRequest extends FormRequest
             'occupation' => ['nullable', 'string', 'max:255'],
             'monthly_income_minor' => ['nullable', 'integer', 'min:0'],
             'monthly_income_currency' => ['nullable', 'string', 'size:3'],
+            'downpayment_minor' => ['nullable', 'integer', 'min:0'],
+            'downpayment_currency' => ['nullable', 'string', 'size:3'],
             'vehicle_preference' => ['nullable', 'string', 'max:255'],
             'notes' => ['nullable', 'string', 'max:2000'],
             'assigned_to_user_id' => ['nullable', 'integer', 'exists:users,id'],

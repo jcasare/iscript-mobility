@@ -9,6 +9,9 @@ enum DocumentKind: string
     case IdBack = 'id_back';
     case LicenseFront = 'license_front';
     case LicenseBack = 'license_back';
+    case PoliceClearance = 'police_clearance';
+    case ProofOfTenancy = 'proof_of_tenancy';
+    case UtilityBill = 'utility_bill';
     case BankStatement = 'bank_statement';
     case Other = 'other';
 
@@ -20,20 +23,42 @@ enum DocumentKind: string
             self::IdBack => 'National ID, back',
             self::LicenseFront => "Driver's licence, front",
             self::LicenseBack => "Driver's licence, back",
+            self::PoliceClearance => 'Police clearance certificate',
+            self::ProofOfTenancy => 'Proof of tenancy',
+            self::UtilityBill => 'Utility bill (last 3 months)',
             self::BankStatement => 'Bank statement (last 3 months)',
             self::Other => 'Other document',
         };
     }
 
-    /** @return list<self> */
+    /**
+     * Documents the applicant (driver) must upload for a Work & Pay onboarding.
+     *
+     * @return list<self>
+     */
     public static function applicantWorkAndPaySet(): array
     {
-        return [self::Selfie, self::IdFront, self::IdBack, self::LicenseFront, self::LicenseBack];
+        return [
+            self::Selfie,
+            self::IdFront,
+            self::IdBack,
+            self::LicenseFront,
+            self::LicenseBack,
+            self::PoliceClearance,
+            self::ProofOfTenancy,
+            self::UtilityBill,
+        ];
     }
 
-    /** @return list<self> */
+    /**
+     * Documents each guarantor must upload. Selfie was dropped per ops --
+     * guarantor identity is verified via ID + the bank statement, signed off
+     * with their typed signature.
+     *
+     * @return list<self>
+     */
     public static function guarantorSet(): array
     {
-        return [self::Selfie, self::IdFront, self::IdBack, self::BankStatement];
+        return [self::IdFront, self::IdBack, self::BankStatement];
     }
 }

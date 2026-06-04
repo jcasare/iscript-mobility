@@ -59,14 +59,17 @@ function blankGuarantor(): GuarantorState {
         occupation: '',
         relationship: '',
         signature_text: '',
-        documents: { selfie: null, id_front: null, id_back: null, bank_statement: null },
+        documents: { id_front: null, id_back: null, bank_statement: null },
         extras: [],
     };
 }
 
+const MIN_DOWNPAYMENT_MAJOR = 10000;
+
 const form = useForm({
     occupation: '',
     monthly_income_major: '' as string,
+    downpayment_major: '' as string,
     signature_text: '',
     documents: {
         selfie: null as File | null,
@@ -74,10 +77,23 @@ const form = useForm({
         id_back: null as File | null,
         license_front: null as File | null,
         license_back: null as File | null,
+        police_clearance: null as File | null,
+        proof_of_tenancy: null as File | null,
+        utility_bill: null as File | null,
     },
     extras: [] as ExtraDoc[],
     guarantors: [blankGuarantor(), blankGuarantor()],
 });
+
+const downpaymentMajorNumeric = computed(() => {
+    const raw = form.downpayment_major.trim();
+    if (raw === '') return null;
+    const n = Number(raw);
+    return Number.isNaN(n) ? null : n;
+});
+const downpaymentValid = computed(
+    () => downpaymentMajorNumeric.value !== null && downpaymentMajorNumeric.value >= MIN_DOWNPAYMENT_MAJOR,
+);
 
 function addApplicantExtra() {
     form.extras.push({ label: '', file: null });
@@ -118,7 +134,11 @@ function guarantorValid(i: number): boolean {
 }
 
 const step1Valid = computed(
-    () => form.signature_text.trim().length > 0 && applicantDocsValid.value && consentApplicant.value,
+    () =>
+        form.signature_text.trim().length > 0 &&
+        applicantDocsValid.value &&
+        downpaymentValid.value &&
+        consentApplicant.value,
 );
 const step2Valid = computed(() => guarantorValid(0) && consentGuarantor1.value);
 const step3Valid = computed(() => guarantorValid(1) && consentGuarantor2.value);
@@ -145,7 +165,9 @@ function submit() {
         .transform((data) => {
             const incomeMajor = (data.monthly_income_major ?? '').toString().trim();
             const incomeMinor = incomeMajor === '' ? null : Math.round(Number(incomeMajor) * 100);
-            return { ...data, monthly_income_minor: incomeMinor };
+            const dpMajor = (data.downpayment_major ?? '').toString().trim();
+            const downpaymentMinor = dpMajor === '' ? null : Math.round(Number(dpMajor) * 100);
+            return { ...data, monthly_income_minor: incomeMinor, downpayment_minor: downpaymentMinor };
         })
         .post(props.completeUrl, {
             forceFormData: true,
@@ -174,6 +196,7 @@ interface PersistedGuarantor {
 interface PersistedShape {
     occupation: string;
     monthly_income_major: string;
+    downpayment_major: string;
     signature_text: string;
     extra_labels: string[];
     guarantors: PersistedGuarantor[];
@@ -185,6 +208,7 @@ function snapshot(): PersistedShape {
     return {
         occupation: form.occupation,
         monthly_income_major: form.monthly_income_major,
+        downpayment_major: form.downpayment_major,
         signature_text: form.signature_text,
         extra_labels: form.extras.map((e) => e.label),
         guarantors: form.guarantors.map((g) => ({
@@ -210,6 +234,7 @@ function snapshot(): PersistedShape {
 function restore(data: PersistedShape) {
     form.occupation = data.occupation ?? '';
     form.monthly_income_major = data.monthly_income_major ?? '';
+    form.downpayment_major = data.downpayment_major ?? '';
     form.signature_text = data.signature_text ?? '';
     form.extras = (data.extra_labels ?? []).map((label) => ({ label, file: null }));
     data.guarantors?.forEach((g, i) => {
@@ -311,19 +336,52 @@ watch(
                      STEP 1 — APPLICANT IDENTITY
                 ============================================================ -->
                 <section v-show="step === 1" class="space-y-10">
-                    <!-- About you -->
+                    <!-- About you + downpayment -->
                     <fieldset class="space-y-6">
                         <legend class="text-[10px] uppercase tracking-[0.18em] text-muted-foreground sm:text-xs">
-                            A little about you (optional)
+                            About you and your downpayment
                         </legend>
                         <p class="-mt-3 text-xs leading-relaxed text-muted-foreground">
-                            Helps us match you to the right plan and installment cadence. You can skip and your
-                            staff contact will ask later.
+                            The downpayment is required. Occupation and income are optional — if you're getting
+                            this car to start earning (ride-hailing, deliveries), feel free to skip income and
+                            our team will figure it out with you.
                         </p>
+
+                        <div class="space-y-2 rounded-2xl bg-brand/5 p-5 ring-1 ring-brand/20">
+                            <label for="applicant-downpayment" class="flex items-center justify-between text-xs font-medium text-foreground">
+                                <span>Downpayment <span class="text-destructive">*</span></span>
+                                <span class="text-[10px] uppercase tracking-wider text-muted-foreground">
+                                    min GHS {{ MIN_DOWNPAYMENT_MAJOR.toLocaleString() }}
+                                </span>
+                            </label>
+                            <div class="relative">
+                                <span class="pointer-events-none absolute inset-y-0 left-4 inline-flex items-center text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                                    GHS
+                                </span>
+                                <input
+                                    id="applicant-downpayment"
+                                    v-model="form.downpayment_major"
+                                    type="number"
+                                    inputmode="decimal"
+                                    :min="MIN_DOWNPAYMENT_MAJOR"
+                                    step="100"
+                                    :placeholder="String(MIN_DOWNPAYMENT_MAJOR)"
+                                    :aria-invalid="!!form.errors.downpayment_minor"
+                                    class="block w-full rounded-xl bg-background/80 px-4 py-3 pl-14 text-sm tabular-nums text-foreground placeholder:text-muted-foreground/60 focus:bg-background"
+                                />
+                            </div>
+                            <p class="text-[11px] text-muted-foreground">
+                                What you can put down today against the total Work &amp; Pay package.
+                            </p>
+                            <p v-if="form.errors.downpayment_minor" class="text-xs text-destructive">
+                                {{ form.errors.downpayment_minor }}
+                            </p>
+                        </div>
+
                         <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
                             <div class="space-y-2">
                                 <label for="applicant-occupation" class="block text-xs font-medium text-foreground">
-                                    Occupation
+                                    Occupation <span class="text-muted-foreground/70">(optional)</span>
                                 </label>
                                 <input
                                     id="applicant-occupation"
@@ -336,7 +394,7 @@ watch(
                             </div>
                             <div class="space-y-2">
                                 <label for="applicant-income" class="block text-xs font-medium text-foreground">
-                                    Monthly income
+                                    Monthly income <span class="text-muted-foreground/70">(optional)</span>
                                 </label>
                                 <div class="relative">
                                     <span class="pointer-events-none absolute inset-y-0 left-4 inline-flex items-center text-xs font-medium uppercase tracking-wider text-muted-foreground">

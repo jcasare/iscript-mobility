@@ -33,6 +33,8 @@ class LeadIntakeService
      */
     public function createBasicLead(array $payload): Lead
     {
+        $defaultCurrency = (string) config('branding.default_currency');
+
         return Lead::create([
             'name' => $payload['name'],
             'email' => $payload['email'] ?? null,
@@ -43,8 +45,9 @@ class LeadIntakeService
             'region' => $payload['region'] ?? null,
             'occupation' => $payload['occupation'] ?? null,
             'monthly_income_minor' => $payload['monthly_income_minor'] ?? null,
-            'monthly_income_currency' => $payload['monthly_income_currency']
-                ?? (string) config('branding.default_currency'),
+            'monthly_income_currency' => $payload['monthly_income_currency'] ?? $defaultCurrency,
+            'downpayment_minor' => $payload['downpayment_minor'] ?? null,
+            'downpayment_currency' => $payload['downpayment_currency'] ?? $defaultCurrency,
             'vehicle_preference' => $payload['vehicle_preference'] ?? null,
             'notes' => $payload['notes'] ?? null,
         ]);
@@ -80,8 +83,11 @@ class LeadIntakeService
             }
             if (isset($payload['monthly_income_minor']) && $payload['monthly_income_minor'] !== null && $payload['monthly_income_minor'] !== '') {
                 $updates['monthly_income_minor'] = (int) $payload['monthly_income_minor'];
-                $updates['monthly_income_currency'] = $updates['monthly_income_currency']
-                    ?? (string) config('branding.default_currency');
+                $updates['monthly_income_currency'] = (string) config('branding.default_currency');
+            }
+            if (isset($payload['downpayment_minor']) && $payload['downpayment_minor'] !== null && $payload['downpayment_minor'] !== '') {
+                $updates['downpayment_minor'] = (int) $payload['downpayment_minor'];
+                $updates['downpayment_currency'] = (string) config('branding.default_currency');
             }
             $lead->update($updates);
 
