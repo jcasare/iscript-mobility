@@ -114,19 +114,10 @@ const greeting = computed(() => {
 const firstName = computed(() => (page.props.auth?.user?.name ?? '').split(' ')[0] || 'there');
 const todayLabel = computed(() => new Date().toLocaleDateString('en-GH', { weekday: 'long', month: 'long', day: 'numeric' }));
 
-const range = computed(() => live.range);
-const metrics = computed(() => live.metrics);
-const statusBreakdown = computed(() => live.statusBreakdown);
-const typeStats = computed(() => live.typeStats);
-const regionStats = computed(() => live.regionStats);
-const hourly = computed(() => live.hourly);
-const dailySeries = computed(() => live.dailySeries);
-const previousSeries = computed(() => live.previousSeries);
-
-const seriesValues = computed(() => dailySeries.value.map((d) => d.count));
+const seriesValues = computed(() => live.dailySeries.map((d) => d.count));
 const seriesPeak = computed(() => Math.max(0, ...seriesValues.value));
 const seriesSum = computed(() => seriesValues.value.reduce((s, v) => s + v, 0));
-const prevSum = computed(() => previousSeries.value.reduce((s, p) => s + p.count, 0));
+const prevSum = computed(() => live.previousSeries.reduce((s, p) => s + p.count, 0));
 
 const statusColorVar: Record<string, string> = {
     new: 'hsl(var(--status-new))',
@@ -138,7 +129,7 @@ const statusColorVar: Record<string, string> = {
 };
 
 const donutSlices = computed(() =>
-    statusBreakdown.value.map((s) => ({
+    live.statusBreakdown.map((s) => ({
         value: s.value,
         label: s.label,
         count: s.count,
@@ -146,12 +137,12 @@ const donutSlices = computed(() =>
     })),
 );
 
-const regionMax = computed(() => Math.max(1, ...regionStats.value.map((r) => r.count)));
+const regionMax = computed(() => Math.max(1, ...live.regionStats.map((r) => r.count)));
 
-const hourPeak = computed(() => Math.max(1, ...hourly.value.map((h) => h.count)));
-const hourTotal = computed(() => hourly.value.reduce((s, h) => s + h.count, 0));
+const hourPeak = computed(() => Math.max(1, ...live.hourly.map((h) => h.count)));
+const hourTotal = computed(() => live.hourly.reduce((s, h) => s + h.count, 0));
 const busiestHour = computed(() => {
-    const peak = hourly.value.find((h) => h.count === hourPeak.value);
+    const peak = live.hourly.find((h) => h.count === hourPeak.value);
     if (!peak || hourTotal.value === 0) return null;
     return peak.hour;
 });
@@ -172,7 +163,7 @@ const fade = (delay = 0) => ({
     transition: { duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] },
 });
 
-const rangeKey = computed(() => `${range.value.value}:${range.value.from}:${range.value.to}`);
+const rangeKey = computed(() => `${live.range.value}:${live.range.from}:${live.range.to}`);
 </script>
 
 <template>
@@ -200,7 +191,9 @@ const rangeKey = computed(() => `${range.value.value}:${range.value.from}:${rang
                             {{ todayLabel }}
                         </p>
                         <h1 class="mt-2 text-3xl font-medium tracking-tightest text-foreground sm:text-4xl">{{ greeting }}, {{ firstName }}.</h1>
-                        <p class="mt-2 max-w-md text-sm text-muted-foreground">{{ range.label }} · {{ range.from }} → {{ range.to }}.</p>
+                        <p class="mt-2 max-w-md text-sm text-muted-foreground">
+                            {{ live.range.label }} · {{ live.range.from }} → {{ live.range.to }}.
+                        </p>
                     </div>
                     <Link
                         :href="route('leads.create')"
@@ -211,7 +204,7 @@ const rangeKey = computed(() => `${range.value.value}:${range.value.from}:${rang
                     </Link>
                 </div>
                 <div class="relative mt-6">
-                    <RangePicker :current="range" :options="rangeOptions" @update="applyUpdate" />
+                    <RangePicker :current="live.range" :options="rangeOptions" @update="applyUpdate" />
                 </div>
             </Motion>
 
@@ -222,13 +215,13 @@ const rangeKey = computed(() => `${range.value.value}:${range.value.from}:${rang
                         <Users class="size-3.5 text-muted-foreground" />
                     </div>
                     <p class="mt-3 text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
-                        <CountUp :value="metrics.total" />
+                        <CountUp :value="live.metrics.total" />
                     </p>
                     <div class="mt-1 flex items-center justify-between gap-2 text-xs">
-                        <span :class="['inline-flex items-center gap-0.5 tabular-nums', deltaTone(metrics.total_delta_pct)]">
-                            <ArrowUpRight v-if="metrics.total_delta_pct > 0" class="size-3" />
-                            <ArrowDownRight v-else-if="metrics.total_delta_pct < 0" class="size-3" />
-                            {{ metrics.total_delta_pct > 0 ? '+' : '' }}{{ metrics.total_delta_pct }}%
+                        <span :class="['inline-flex items-center gap-0.5 tabular-nums', deltaTone(live.metrics.total_delta_pct)]">
+                            <ArrowUpRight v-if="live.metrics.total_delta_pct > 0" class="size-3" />
+                            <ArrowDownRight v-else-if="live.metrics.total_delta_pct < 0" class="size-3" />
+                            {{ live.metrics.total_delta_pct > 0 ? '+' : '' }}{{ live.metrics.total_delta_pct }}%
                         </span>
                         <span class="text-muted-foreground">vs prev</span>
                     </div>
@@ -241,20 +234,20 @@ const rangeKey = computed(() => `${range.value.value}:${range.value.from}:${rang
                         <Inbox class="size-3.5 text-muted-foreground" />
                     </div>
                     <p class="mt-3 text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
-                        <CountUp :value="metrics.open_pipeline" />
+                        <CountUp :value="live.metrics.open_pipeline" />
                     </p>
                     <div class="mt-1 flex items-center justify-between gap-2 text-xs">
-                        <span :class="['inline-flex items-center gap-0.5 tabular-nums', deltaTone(metrics.open_pipeline_delta_pct)]">
-                            <ArrowUpRight v-if="metrics.open_pipeline_delta_pct > 0" class="size-3" />
-                            <ArrowDownRight v-else-if="metrics.open_pipeline_delta_pct < 0" class="size-3" />
-                            {{ metrics.open_pipeline_delta_pct > 0 ? '+' : '' }}{{ metrics.open_pipeline_delta_pct }}%
+                        <span :class="['inline-flex items-center gap-0.5 tabular-nums', deltaTone(live.metrics.open_pipeline_delta_pct)]">
+                            <ArrowUpRight v-if="live.metrics.open_pipeline_delta_pct > 0" class="size-3" />
+                            <ArrowDownRight v-else-if="live.metrics.open_pipeline_delta_pct < 0" class="size-3" />
+                            {{ live.metrics.open_pipeline_delta_pct > 0 ? '+' : '' }}{{ live.metrics.open_pipeline_delta_pct }}%
                         </span>
                         <span class="text-muted-foreground">vs prev</span>
                     </div>
                     <Sparkline
                         :key="`spk-2-${rangeKey}`"
                         class="mt-3"
-                        :values="statusBreakdown.map((s) => s.count)"
+                        :values="live.statusBreakdown.map((s) => s.count)"
                         :color="'hsl(var(--brand-2))'"
                         :height="32"
                     />
@@ -266,21 +259,21 @@ const rangeKey = computed(() => `${range.value.value}:${range.value.from}:${rang
                         <Sparkles class="size-3.5 text-muted-foreground" />
                     </div>
                     <p class="mt-3 text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
-                        <CountUp :value="metrics.conversion_rate" :decimals="1" />
+                        <CountUp :value="live.metrics.conversion_rate" :decimals="1" />
                         <span class="text-xl text-muted-foreground">%</span>
                     </p>
                     <div class="mt-1 flex items-center justify-between gap-2 text-xs">
-                        <span :class="['inline-flex items-center gap-0.5 tabular-nums', deltaTone(metrics.conversion_rate_delta)]">
-                            <ArrowUpRight v-if="metrics.conversion_rate_delta > 0" class="size-3" />
-                            <ArrowDownRight v-else-if="metrics.conversion_rate_delta < 0" class="size-3" />
-                            {{ metrics.conversion_rate_delta > 0 ? '+' : '' }}{{ metrics.conversion_rate_delta }}pp
+                        <span :class="['inline-flex items-center gap-0.5 tabular-nums', deltaTone(live.metrics.conversion_rate_delta)]">
+                            <ArrowUpRight v-if="live.metrics.conversion_rate_delta > 0" class="size-3" />
+                            <ArrowDownRight v-else-if="live.metrics.conversion_rate_delta < 0" class="size-3" />
+                            {{ live.metrics.conversion_rate_delta > 0 ? '+' : '' }}{{ live.metrics.conversion_rate_delta }}pp
                         </span>
                         <span class="text-muted-foreground">vs prev</span>
                     </div>
                     <Sparkline
                         :key="`spk-3-${rangeKey}`"
                         class="mt-3"
-                        :values="[Math.max(metrics.conversion_rate - 5, 0), metrics.conversion_rate]"
+                        :values="[Math.max(live.metrics.conversion_rate - 5, 0), live.metrics.conversion_rate]"
                         :color="'hsl(var(--status-converted))'"
                         :height="32"
                     />
@@ -292,20 +285,20 @@ const rangeKey = computed(() => `${range.value.value}:${range.value.from}:${rang
                         <TrendingUp class="size-3.5 text-muted-foreground" />
                     </div>
                     <p class="mt-3 text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
-                        <CountUp :value="metrics.converted" />
+                        <CountUp :value="live.metrics.converted" />
                     </p>
                     <div class="mt-1 flex items-center justify-between gap-2 text-xs">
-                        <span :class="['inline-flex items-center gap-0.5 tabular-nums', deltaTone(metrics.converted_delta_pct)]">
-                            <ArrowUpRight v-if="metrics.converted_delta_pct > 0" class="size-3" />
-                            <ArrowDownRight v-else-if="metrics.converted_delta_pct < 0" class="size-3" />
-                            {{ metrics.converted_delta_pct > 0 ? '+' : '' }}{{ metrics.converted_delta_pct }}%
+                        <span :class="['inline-flex items-center gap-0.5 tabular-nums', deltaTone(live.metrics.converted_delta_pct)]">
+                            <ArrowUpRight v-if="live.metrics.converted_delta_pct > 0" class="size-3" />
+                            <ArrowDownRight v-else-if="live.metrics.converted_delta_pct < 0" class="size-3" />
+                            {{ live.metrics.converted_delta_pct > 0 ? '+' : '' }}{{ live.metrics.converted_delta_pct }}%
                         </span>
                         <span class="text-muted-foreground">vs prev</span>
                     </div>
                     <Sparkline
                         :key="`spk-4-${rangeKey}`"
                         class="mt-3"
-                        :values="statusBreakdown.map((s) => (s.value === 'converted' ? s.count : 0))"
+                        :values="live.statusBreakdown.map((s) => (s.value === 'converted' ? s.count : 0))"
                         :color="'hsl(var(--status-converted))'"
                         :height="32"
                     />
@@ -316,7 +309,7 @@ const rangeKey = computed(() => `${range.value.value}:${range.value.from}:${rang
                 <header class="flex flex-wrap items-end justify-between gap-3">
                     <div>
                         <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                            {{ range.label }}
+                            {{ live.range.label }}
                         </p>
                         <h2 class="mt-1 text-lg font-medium tracking-tight text-foreground">Leads created over time</h2>
                     </div>
@@ -336,10 +329,10 @@ const rangeKey = computed(() => `${range.value.value}:${range.value.from}:${rang
                     </div>
                 </header>
                 <div class="mt-6">
-                    <AreaChart :key="`area-${rangeKey}`" :series="dailySeries" :comparison="previousSeries" :height="240" />
+                    <AreaChart :key="`area-${rangeKey}`" :series="live.dailySeries" :comparison="live.previousSeries" :height="240" />
                 </div>
                 <div class="mt-2 flex items-center justify-between text-[10px] tabular-nums text-muted-foreground">
-                    <span>{{ dailySeries[0]?.label }}</span>
+                    <span>{{ live.dailySeries[0]?.label }}</span>
                     <div class="flex items-center gap-3">
                         <span class="inline-flex items-center gap-1.5">
                             <span class="block h-px w-4 bg-brand" />
@@ -357,7 +350,7 @@ const rangeKey = computed(() => `${range.value.value}:${range.value.from}:${rang
                             Previous
                         </span>
                     </div>
-                    <span>{{ dailySeries[dailySeries.length - 1]?.label }}</span>
+                    <span>{{ live.dailySeries[live.dailySeries.length - 1]?.label }}</span>
                 </div>
             </Motion>
 
@@ -382,8 +375,8 @@ const rangeKey = computed(() => `${range.value.value}:${range.value.from}:${rang
                     </header>
                     <h2 class="mt-1 text-lg font-medium tracking-tight text-foreground">Where leads come from</h2>
 
-                    <ul v-if="regionStats.length" class="mt-5 space-y-3.5">
-                        <li v-for="(r, i) in regionStats" :key="r.region" class="space-y-1.5">
+                    <ul v-if="live.regionStats.length" class="mt-5 space-y-3.5">
+                        <li v-for="(r, i) in live.regionStats" :key="r.region" class="space-y-1.5">
                             <div class="flex items-baseline justify-between text-sm">
                                 <span class="text-foreground">{{ r.region }}</span>
                                 <span class="text-xs tabular-nums text-muted-foreground">{{ r.count }}</span>
@@ -417,7 +410,7 @@ const rangeKey = computed(() => `${range.value.value}:${range.value.from}:${rang
                     </p>
                 </header>
                 <div :key="`hourly-${rangeKey}`" class="mt-5 flex h-32 items-end gap-[3px] sm:h-40 sm:gap-1">
-                    <div v-for="(h, i) in hourly" :key="`${rangeKey}-${h.hour}`" class="group relative flex h-full flex-1 items-end">
+                    <div v-for="(h, i) in live.hourly" :key="`${rangeKey}-${h.hour}`" class="group relative flex h-full flex-1 items-end">
                         <Motion
                             as="div"
                             class="w-full rounded-sm bg-brand/45 transition-colors group-hover:bg-brand"
