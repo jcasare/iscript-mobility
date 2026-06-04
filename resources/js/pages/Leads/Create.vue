@@ -108,7 +108,7 @@ function submit() {
             <form class="space-y-10" @submit.prevent="submit">
                 <!-- Lead type -->
                 <fieldset>
-                    <legend class="text-[10px] uppercase tracking-[0.18em] text-muted-foreground sm:text-xs">
+                    <legend class="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground sm:text-xs">
                         Step 01 · What kind of lead is this?
                     </legend>
                     <div class="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4" role="radiogroup">
@@ -151,7 +151,7 @@ function submit() {
 
                 <!-- Contact -->
                 <fieldset class="space-y-6">
-                    <legend class="text-[10px] uppercase tracking-[0.18em] text-muted-foreground sm:text-xs">
+                    <legend class="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground sm:text-xs">
                         Step 02 · Their details
                     </legend>
                     <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
@@ -269,7 +269,7 @@ function submit() {
 
                 <!-- Interest + staff context -->
                 <fieldset class="space-y-6">
-                    <legend class="text-[10px] uppercase tracking-[0.18em] text-muted-foreground sm:text-xs">
+                    <legend class="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground sm:text-xs">
                         Step 03 · Internal context
                     </legend>
 
