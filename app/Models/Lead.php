@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
@@ -29,12 +30,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $vehicle_label
  * @property string|null $notes
  * @property string|null $signature_text
- * @property \Illuminate\Support\Carbon|null $signed_at
+ * @property Carbon|null $signed_at
  * @property int|null $assigned_to_user_id
- * @property \Illuminate\Support\Carbon|null $converted_at
- * @property \Illuminate\Support\Carbon|null $rejected_at
- * @property \Illuminate\Support\Carbon $created_at
- * @property \Illuminate\Support\Carbon $updated_at
+ * @property Carbon|null $converted_at
+ * @property Carbon|null $rejected_at
+ * @property Carbon $created_at
+ * @property Carbon $updated_at
  */
 #[ObservedBy([LeadObserver::class])]
 class Lead extends Model

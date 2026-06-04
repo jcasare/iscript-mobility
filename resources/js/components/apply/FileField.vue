@@ -67,23 +67,13 @@ function clearFile() {
 <template>
     <div>
         <div class="flex items-baseline justify-between gap-3">
-            <label
-                :for="inputId"
-                class="block text-xs font-medium text-foreground"
-            >
+            <label :for="inputId" class="block text-xs font-medium text-foreground">
                 {{ label }}
             </label>
             <span v-if="error" class="text-[11px] text-destructive">{{ error }}</span>
         </div>
 
-        <input
-            :id="inputId"
-            ref="inputRef"
-            type="file"
-            class="sr-only"
-            :accept="accept"
-            @change="onChange"
-        />
+        <input :id="inputId" ref="inputRef" type="file" class="sr-only" :accept="accept" @change="onChange" />
 
         <div
             v-if="!modelValue"
@@ -105,17 +95,9 @@ function clearFile() {
             <p class="text-[11px] leading-relaxed text-muted-foreground">{{ hint }}</p>
         </div>
 
-        <div
-            v-else
-            class="mt-2 flex items-center gap-3 rounded-2xl bg-muted/50 p-3 sm:p-4"
-        >
+        <div v-else class="mt-2 flex items-center gap-3 rounded-2xl bg-muted/50 p-3 sm:p-4">
             <div class="size-14 shrink-0 overflow-hidden rounded-xl bg-background/60 sm:size-16">
-                <img
-                    v-if="isImage && previewUrl"
-                    :src="previewUrl"
-                    alt=""
-                    class="size-full object-cover"
-                />
+                <img v-if="isImage && previewUrl" :src="previewUrl" alt="" class="size-full object-cover" />
                 <div v-else class="flex size-full items-center justify-center text-muted-foreground">
                     <ImageIcon class="size-5" />
                 </div>

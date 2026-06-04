@@ -1,8 +1,4 @@
-export function formatMoney(
-    minor: number | null | undefined,
-    currency: string | null | undefined,
-    locale: string = 'en-GH',
-): string {
+export function formatMoney(minor: number | null | undefined, currency: string | null | undefined, locale: string = 'en-GH'): string {
     if (minor === null || minor === undefined) return '';
     const code = (currency ?? 'GHS').toUpperCase();
     try {
@@ -18,11 +14,7 @@ export function formatMoney(
     }
 }
 
-export function formatMoneyCompact(
-    minor: number | null | undefined,
-    currency: string | null | undefined,
-    locale: string = 'en-GH',
-): string {
+export function formatMoneyCompact(minor: number | null | undefined, currency: string | null | undefined, locale: string = 'en-GH'): string {
     if (minor === null || minor === undefined) return '';
     const code = (currency ?? 'GHS').toUpperCase();
     try {

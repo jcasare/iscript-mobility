@@ -120,13 +120,9 @@ function isImage(d: LeadDocument): boolean {
     return !!d.mime && d.mime.startsWith('image/');
 }
 
-const incomeDisplay = computed(() =>
-    formatMoney(props.lead.monthly_income_minor, props.lead.monthly_income_currency ?? 'GHS'),
-);
+const incomeDisplay = computed(() => formatMoney(props.lead.monthly_income_minor, props.lead.monthly_income_currency ?? 'GHS'));
 
-const downpaymentDisplay = computed(() =>
-    formatMoney(props.lead.downpayment_minor, props.lead.downpayment_currency ?? 'GHS'),
-);
+const downpaymentDisplay = computed(() => formatMoney(props.lead.downpayment_minor, props.lead.downpayment_currency ?? 'GHS'));
 
 const showStatusChanges = computed(() => props.lead.status_changes ?? []);
 
@@ -170,9 +166,7 @@ const statusOrderLabel: Record<LeadStatus, string> = {
                 <!-- Identity column -->
                 <section class="space-y-6 lg:col-span-8">
                     <article class="rounded-3xl bg-muted/30 p-6 sm:p-8">
-                        <h2 class="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                            Contact
-                        </h2>
+                        <h2 class="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Contact</h2>
                         <dl class="mt-4 grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
                             <div>
                                 <dt class="flex items-center gap-2 text-xs text-muted-foreground">
@@ -210,9 +204,7 @@ const statusOrderLabel: Record<LeadStatus, string> = {
                     </article>
 
                     <article class="rounded-3xl bg-muted/30 p-6 sm:p-8">
-                        <h2 class="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                            Profile
-                        </h2>
+                        <h2 class="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Profile</h2>
                         <dl class="mt-4 grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
                             <div v-if="lead.occupation">
                                 <dt class="text-xs text-muted-foreground">Occupation</dt>
@@ -254,10 +246,8 @@ const statusOrderLabel: Record<LeadStatus, string> = {
 
                     <!-- Signature -->
                     <article v-if="lead.signature_text" class="rounded-3xl bg-muted/30 p-6 sm:p-8">
-                        <h2 class="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                            Signature
-                        </h2>
-                        <p class="mt-4 font-signature text-3xl leading-tight text-foreground sm:text-4xl">
+                        <h2 class="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Signature</h2>
+                        <p class="font-signature mt-4 text-3xl leading-tight text-foreground sm:text-4xl">
                             {{ lead.signature_text }}
                         </p>
                         <p class="mt-2 text-xs text-muted-foreground">
@@ -268,9 +258,7 @@ const statusOrderLabel: Record<LeadStatus, string> = {
 
                     <!-- Documents -->
                     <article v-if="lead.documents.length" class="rounded-3xl bg-muted/30 p-6 sm:p-8">
-                        <h2 class="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                            Documents
-                        </h2>
+                        <h2 class="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Documents</h2>
                         <ul class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <li v-for="d in lead.documents" :key="d.id">
                                 <a
@@ -279,10 +267,7 @@ const statusOrderLabel: Record<LeadStatus, string> = {
                                     rel="noopener"
                                     class="group block overflow-hidden rounded-2xl bg-background/60 transition-colors hover:bg-background"
                                 >
-                                    <div
-                                        v-if="isImage(d)"
-                                        class="relative aspect-[4/3] overflow-hidden bg-muted/40"
-                                    >
+                                    <div v-if="isImage(d)" class="relative aspect-[4/3] overflow-hidden bg-muted/40">
                                         <img
                                             :src="route('lead-documents.view', d.id)"
                                             :alt="docTitle(d)"
@@ -290,10 +275,7 @@ const statusOrderLabel: Record<LeadStatus, string> = {
                                             loading="lazy"
                                         />
                                     </div>
-                                    <div
-                                        v-else
-                                        class="flex aspect-[4/3] items-center justify-center bg-muted/40 text-muted-foreground"
-                                    >
+                                    <div v-else class="flex aspect-[4/3] items-center justify-center bg-muted/40 text-muted-foreground">
                                         <FileText class="size-8" />
                                     </div>
                                     <div class="flex items-start gap-3 p-4">
@@ -320,16 +302,13 @@ const statusOrderLabel: Record<LeadStatus, string> = {
                     </article>
 
                     <!-- Guarantors -->
-                    <article
-                        v-for="g in lead.guarantors"
-                        :key="g.id"
-                        class="rounded-3xl bg-muted/30 p-6 sm:p-8"
-                    >
+                    <article v-for="g in lead.guarantors" :key="g.id" class="rounded-3xl bg-muted/30 p-6 sm:p-8">
                         <div class="flex items-baseline justify-between gap-4">
-                            <h2 class="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                                Guarantor {{ g.position }}
-                            </h2>
-                            <span v-if="g.signed_at" class="inline-flex items-center gap-1 text-[10px] uppercase tracking-wider text-muted-foreground">
+                            <h2 class="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Guarantor {{ g.position }}</h2>
+                            <span
+                                v-if="g.signed_at"
+                                class="inline-flex items-center gap-1 text-[10px] uppercase tracking-wider text-muted-foreground"
+                            >
                                 <ShieldCheck class="size-3 text-brand-2" />
                                 Signed
                             </span>
@@ -367,7 +346,7 @@ const statusOrderLabel: Record<LeadStatus, string> = {
                         </dl>
                         <div v-if="g.signature_text" class="mt-5 border-t border-border/40 pt-4">
                             <p class="text-xs text-muted-foreground">Signature</p>
-                            <p class="mt-1 font-signature text-2xl leading-tight text-foreground sm:text-3xl">
+                            <p class="font-signature mt-1 text-2xl leading-tight text-foreground sm:text-3xl">
                                 {{ g.signature_text }}
                             </p>
                         </div>
@@ -381,10 +360,7 @@ const statusOrderLabel: Record<LeadStatus, string> = {
                                         rel="noopener"
                                         class="group block overflow-hidden rounded-2xl bg-background/60 transition-colors hover:bg-background"
                                     >
-                                        <div
-                                            v-if="isImage(d)"
-                                            class="relative aspect-[4/3] overflow-hidden bg-muted/40"
-                                        >
+                                        <div v-if="isImage(d)" class="relative aspect-[4/3] overflow-hidden bg-muted/40">
                                             <img
                                                 :src="route('guarantor-documents.view', d.id)"
                                                 :alt="docTitle(d)"
@@ -392,10 +368,7 @@ const statusOrderLabel: Record<LeadStatus, string> = {
                                                 loading="lazy"
                                             />
                                         </div>
-                                        <div
-                                            v-else
-                                            class="flex aspect-[4/3] items-center justify-center bg-muted/40 text-muted-foreground"
-                                        >
+                                        <div v-else class="flex aspect-[4/3] items-center justify-center bg-muted/40 text-muted-foreground">
                                             <FileText class="size-8" />
                                         </div>
                                         <div class="flex items-start gap-3 p-4">
@@ -427,12 +400,8 @@ const statusOrderLabel: Record<LeadStatus, string> = {
                 <aside class="space-y-6 lg:col-span-4">
                     <article class="rounded-3xl bg-muted/30 p-6">
                         <div class="flex items-center justify-between">
-                            <h2 class="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                                Pipeline
-                            </h2>
-                            <span v-if="isTerminal" class="text-[10px] uppercase tracking-wider text-muted-foreground">
-                                Terminal
-                            </span>
+                            <h2 class="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Pipeline</h2>
+                            <span v-if="isTerminal" class="text-[10px] uppercase tracking-wider text-muted-foreground"> Terminal </span>
                         </div>
 
                         <p class="mt-3 text-xs text-muted-foreground">Current</p>
@@ -451,7 +420,7 @@ const statusOrderLabel: Record<LeadStatus, string> = {
                                     cn(
                                         'group inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium transition-all',
                                         s === lead.status
-                                            ? 'bg-foreground/5 text-muted-foreground cursor-default opacity-60'
+                                            ? 'cursor-default bg-foreground/5 text-muted-foreground opacity-60'
                                             : selectedTransition === s
                                               ? statusVisual(s).pill + ' ring-2 ring-offset-2 ring-offset-muted/30'
                                               : statusVisual(s).pill + ' hover:translate-y-[-1px]',
@@ -459,10 +428,7 @@ const statusOrderLabel: Record<LeadStatus, string> = {
                                 "
                                 @click="s !== lead.status && selectTransition(s)"
                             >
-                                <span
-                                    :class="['inline-block size-1.5 rounded-full', statusVisual(s).dot]"
-                                    aria-hidden="true"
-                                />
+                                <span :class="['inline-block size-1.5 rounded-full', statusVisual(s).dot]" aria-hidden="true" />
                                 {{ statusOrderLabel[s] }}
                             </button>
                         </div>
@@ -521,25 +487,12 @@ const statusOrderLabel: Record<LeadStatus, string> = {
 
             <!-- Timeline -->
             <section v-if="showStatusChanges.length" class="rounded-3xl bg-muted/30 p-6 sm:p-8">
-                <h2 class="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                    Timeline
-                </h2>
+                <h2 class="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Timeline</h2>
                 <ol class="mt-6 space-y-5">
-                    <li
-                        v-for="(c, i) in showStatusChanges"
-                        :key="c.id"
-                        class="relative flex gap-4"
-                    >
+                    <li v-for="(c, i) in showStatusChanges" :key="c.id" class="relative flex gap-4">
                         <div class="flex flex-col items-center">
-                            <span
-                                :class="['inline-block size-2 rounded-full', statusVisual(c.to_status).dot]"
-                                aria-hidden="true"
-                            />
-                            <span
-                                v-if="i < showStatusChanges.length - 1"
-                                class="mt-1 w-px flex-1 bg-border/60"
-                                aria-hidden="true"
-                            />
+                            <span :class="['inline-block size-2 rounded-full', statusVisual(c.to_status).dot]" aria-hidden="true" />
+                            <span v-if="i < showStatusChanges.length - 1" class="mt-1 w-px flex-1 bg-border/60" aria-hidden="true" />
                         </div>
                         <div class="flex-1 pb-2">
                             <div class="flex flex-wrap items-center gap-2 text-sm">

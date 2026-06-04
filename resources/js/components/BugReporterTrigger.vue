@@ -52,19 +52,17 @@ function clearFile() {
 }
 
 function submit() {
-    form
-        .transform((data) => ({
-            description: data.description,
-            url: data.url || window.location.href,
-            screenshot: data.screenshot,
-        }))
-        .post(route('bug-reports.store'), {
-            forceFormData: true,
-            preserveScroll: true,
-            onSuccess: () => {
-                open.value = false;
-            },
-        });
+    form.transform((data) => ({
+        description: data.description,
+        url: data.url || window.location.href,
+        screenshot: data.screenshot,
+    })).post(route('bug-reports.store'), {
+        forceFormData: true,
+        preserveScroll: true,
+        onSuccess: () => {
+            open.value = false;
+        },
+    });
 }
 
 const flash = computed(() => (page.props.flash as { success?: string | null } | undefined)?.success ?? null);
@@ -97,12 +95,8 @@ const flash = computed(() => (page.props.flash as { success?: string | null } | 
             <div class="flex w-full max-w-lg flex-col gap-5 rounded-3xl bg-background p-6 shadow-2xl sm:p-8">
                 <div class="flex items-start justify-between gap-3">
                     <div>
-                        <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/70">
-                            Report a bug
-                        </p>
-                        <h2 class="mt-1 text-xl font-medium tracking-tight text-foreground sm:text-2xl">
-                            Tell us what went wrong.
-                        </h2>
+                        <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/70">Report a bug</p>
+                        <h2 class="mt-1 text-xl font-medium tracking-tight text-foreground sm:text-2xl">Tell us what went wrong.</h2>
                     </div>
                     <button
                         type="button"
@@ -120,9 +114,7 @@ const flash = computed(() => (page.props.flash as { success?: string | null } | 
 
                 <form class="space-y-5" @submit.prevent="submit">
                     <div class="space-y-2">
-                        <label for="bug-description" class="block text-xs font-medium text-foreground">
-                            What happened?
-                        </label>
+                        <label for="bug-description" class="block text-xs font-medium text-foreground"> What happened? </label>
                         <textarea
                             id="bug-description"
                             v-model="form.description"
@@ -139,13 +131,7 @@ const flash = computed(() => (page.props.flash as { success?: string | null } | 
                         <label class="block text-xs font-medium text-foreground">
                             Screenshot <span class="text-muted-foreground/70">(optional)</span>
                         </label>
-                        <input
-                            ref="fileInput"
-                            type="file"
-                            class="sr-only"
-                            accept="image/png,image/jpeg,image/webp"
-                            @change="onFile"
-                        />
+                        <input ref="fileInput" type="file" class="sr-only" accept="image/png,image/jpeg,image/webp" @change="onFile" />
                         <div
                             v-if="!form.screenshot"
                             class="flex items-center justify-between gap-3 rounded-2xl bg-muted/40 px-4 py-3 text-xs text-muted-foreground"
@@ -161,12 +147,7 @@ const flash = computed(() => (page.props.flash as { success?: string | null } | 
                             </button>
                         </div>
                         <div v-else class="flex items-center gap-3 rounded-2xl bg-muted/50 p-3">
-                            <img
-                                v-if="screenshotPreview"
-                                :src="screenshotPreview"
-                                alt=""
-                                class="size-14 shrink-0 rounded-xl object-cover"
-                            />
+                            <img v-if="screenshotPreview" :src="screenshotPreview" alt="" class="size-14 shrink-0 rounded-xl object-cover" />
                             <div class="min-w-0 flex-1">
                                 <p class="truncate text-sm font-medium text-foreground">
                                     {{ form.screenshot.name }}
@@ -190,8 +171,7 @@ const flash = computed(() => (page.props.flash as { success?: string | null } | 
                     </div>
 
                     <p class="text-[11px] leading-relaxed text-muted-foreground">
-                        We automatically attach the page URL and your browser info so we can reproduce.
-                        No personal data beyond that is captured.
+                        We automatically attach the page URL and your browser info so we can reproduce. No personal data beyond that is captured.
                     </p>
 
                     <div class="flex items-center justify-end gap-2 border-t border-border/40 pt-4">

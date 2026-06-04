@@ -21,9 +21,7 @@ const isApplication = computed(() => props.leadType === 'work_and_pay');
 const kicker = computed(() => (isApplication.value ? 'Application received' : 'Thanks for reaching out'));
 
 const headline = computed(() =>
-    isApplication.value
-        ? { line1: 'We have it.', line2: 'Now we review.' }
-        : { line1: 'We have it.', line2: 'Look out for our call.' },
+    isApplication.value ? { line1: 'We have it.', line2: 'Now we review.' } : { line1: 'We have it.', line2: 'Look out for our call.' },
 );
 
 const lede = computed(() =>
@@ -67,13 +65,8 @@ const steps = computed(() => {
             </div>
 
             <ol class="mt-14 grid grid-cols-1 gap-y-10 sm:mt-20 sm:grid-cols-3 sm:gap-x-8">
-                <li
-                    v-for="(s, i) in steps"
-                    :key="s.n"
-                    class="animate-fade-up"
-                    :style="{ animationDelay: `${100 + i * 80}ms` }"
-                >
-                    <div class="text-2xs font-medium uppercase tracking-[0.18em] text-brand tabular-nums">
+                <li v-for="(s, i) in steps" :key="s.n" class="animate-fade-up" :style="{ animationDelay: `${100 + i * 80}ms` }">
+                    <div class="text-2xs font-medium uppercase tabular-nums tracking-[0.18em] text-brand">
                         {{ s.n }}
                     </div>
                     <h3 class="mt-3 text-lg font-medium tracking-tight text-foreground sm:text-xl">
@@ -85,9 +78,7 @@ const steps = computed(() => {
                 </li>
             </ol>
 
-            <div
-                class="mt-16 flex flex-col gap-3 border-t border-border/40 pt-8 sm:mt-24 sm:flex-row sm:items-center sm:justify-between"
-            >
+            <div class="mt-16 flex flex-col gap-3 border-t border-border/40 pt-8 sm:mt-24 sm:flex-row sm:items-center sm:justify-between">
                 <Link
                     :href="route('home')"
                     class="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"

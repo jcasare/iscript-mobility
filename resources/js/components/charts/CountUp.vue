@@ -38,9 +38,14 @@ function run(to: number) {
 }
 
 onMounted(() => run(props.value));
-watch(() => props.value, (to) => run(to));
+watch(
+    () => props.value,
+    (to) => run(to),
+);
 </script>
 
 <template>
-    <span class="tabular-nums">{{ format(display) }}<span v-if="suffix" class="text-muted-foreground">{{ suffix }}</span></span>
+    <span class="tabular-nums"
+        >{{ format(display) }}<span v-if="suffix" class="text-muted-foreground">{{ suffix }}</span></span
+    >
 </template>

@@ -28,15 +28,13 @@ const hours = [
         <!-- HERO -->
         <section class="border-b border-border/40">
             <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-10 lg:py-24">
-                <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground sm:text-xs">
-                    Contact
-                </p>
+                <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground sm:text-xs">Contact</p>
                 <h1 class="mt-3 text-4xl font-medium leading-[1.05] tracking-tightest text-foreground sm:mt-4 sm:text-5xl lg:text-6xl">
                     Get in touch.
                 </h1>
                 <p class="mt-5 max-w-2xl text-pretty text-sm leading-relaxed text-muted-foreground sm:text-base md:text-lg">
-                    Questions about a vehicle, an application, or a fleet plan? A real person reads every
-                    message and gets back within one business day. Walk-ins welcome.
+                    Questions about a vehicle, an application, or a fleet plan? A real person reads every message and gets back within one business
+                    day. Walk-ins welcome.
                 </p>
             </div>
         </section>
@@ -49,9 +47,7 @@ const hours = [
                         <Mail class="size-4" />
                     </div>
                     <h2 class="mt-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/80">Email</h2>
-                    <p class="mt-2 text-base font-medium tracking-tight text-foreground sm:text-lg">
-                        Write to us
-                    </p>
+                    <p class="mt-2 text-base font-medium tracking-tight text-foreground sm:text-lg">Write to us</p>
                     <p class="mt-3 text-sm leading-relaxed text-muted-foreground">
                         Anything that fits in writing — quotes, KYC questions, fleet enquiries.
                     </p>
@@ -71,12 +67,8 @@ const hours = [
                         <Phone class="size-4" />
                     </div>
                     <h2 class="mt-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/80">Phone &amp; WhatsApp</h2>
-                    <p class="mt-2 text-base font-medium tracking-tight text-foreground sm:text-lg">
-                        Talk to us
-                    </p>
-                    <p class="mt-3 text-sm leading-relaxed text-muted-foreground">
-                        Fastest for time-sensitive things. WhatsApp on the same lines.
-                    </p>
+                    <p class="mt-2 text-base font-medium tracking-tight text-foreground sm:text-lg">Talk to us</p>
+                    <p class="mt-3 text-sm leading-relaxed text-muted-foreground">Fastest for time-sensitive things. WhatsApp on the same lines.</p>
                     <div class="mt-5 space-y-2">
                         <a
                             v-if="supportPhone"
@@ -94,9 +86,7 @@ const hours = [
                             {{ supportPhoneAlt }}
                             <ArrowRight class="size-3.5 shrink-0" />
                         </a>
-                        <p v-if="!supportPhone && !supportPhoneAlt" class="text-sm text-muted-foreground">
-                            Coming soon
-                        </p>
+                        <p v-if="!supportPhone && !supportPhoneAlt" class="text-sm text-muted-foreground">Coming soon</p>
                     </div>
                 </article>
 
@@ -105,16 +95,9 @@ const hours = [
                         <MapPin class="size-4" />
                     </div>
                     <h2 class="mt-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/80">Showroom</h2>
-                    <p class="mt-2 text-base font-medium tracking-tight text-foreground sm:text-lg">
-                        Visit us
-                    </p>
-                    <p class="mt-3 text-sm leading-relaxed text-muted-foreground">
-                        Drop by the showroom. Test drives by appointment work best.
-                    </p>
-                    <p
-                        v-if="address"
-                        class="mt-5 text-sm font-medium leading-relaxed text-foreground"
-                    >
+                    <p class="mt-2 text-base font-medium tracking-tight text-foreground sm:text-lg">Visit us</p>
+                    <p class="mt-3 text-sm leading-relaxed text-muted-foreground">Drop by the showroom. Test drives by appointment work best.</p>
+                    <p v-if="address" class="mt-5 text-sm font-medium leading-relaxed text-foreground">
                         {{ address }}
                     </p>
                     <p v-else class="mt-5 text-sm text-muted-foreground">Coming soon</p>
@@ -126,18 +109,10 @@ const hours = [
         <section class="border-t border-border/40">
             <div class="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-2 lg:gap-16 lg:px-10">
                 <div>
-                    <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground sm:text-xs">
-                        Office hours
-                    </p>
-                    <h2 class="mt-3 text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
-                        When we're around.
-                    </h2>
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground sm:text-xs">Office hours</p>
+                    <h2 class="mt-3 text-3xl font-medium tracking-tight text-foreground sm:text-4xl">When we're around.</h2>
                     <dl class="mt-8 divide-y divide-border/40">
-                        <div
-                            v-for="h in hours"
-                            :key="h.day"
-                            class="flex items-center justify-between py-4 text-sm"
-                        >
+                        <div v-for="h in hours" :key="h.day" class="flex items-center justify-between py-4 text-sm">
                             <dt class="font-medium text-foreground">{{ h.day }}</dt>
                             <dd class="tabular-nums text-muted-foreground">{{ h.time }}</dd>
                         </div>
@@ -149,12 +124,8 @@ const hours = [
                 </div>
 
                 <div class="flex flex-col justify-center rounded-3xl bg-foreground p-8 text-background sm:p-10">
-                    <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-background/70 sm:text-xs">
-                        Rather just start?
-                    </p>
-                    <h2 class="mt-3 text-2xl font-medium leading-tight tracking-tight sm:text-3xl">
-                        Tell us about you in 60 seconds.
-                    </h2>
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-background/70 sm:text-xs">Rather just start?</p>
+                    <h2 class="mt-3 text-2xl font-medium leading-tight tracking-tight sm:text-3xl">Tell us about you in 60 seconds.</h2>
                     <p class="mt-4 max-w-sm text-sm leading-relaxed text-background/80">
                         Skip the call. Send a short form and a staff member will reach out within 24 hours.
                     </p>

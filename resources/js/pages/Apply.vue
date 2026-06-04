@@ -30,27 +30,25 @@ const form = useForm({
 });
 
 function submit() {
-    form
-        .transform((data) => ({
-            lead_type: data.lead_type,
-            name: data.name,
-            phone: data.phone,
-            email: data.email || null,
-            region: data.region || null,
-            vehicle_preference: data.vehicle_preference || null,
-            notes: data.notes || null,
-            source: data.source,
-        }))
-        .post(route('get-started.store'), {
-            onError: () => {
-                const firstError = Object.keys(form.errors)[0];
-                if (firstError) {
-                    const el = document.querySelector(`[name="${firstError}"]`) as HTMLElement | null;
-                    el?.focus();
-                    el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                }
-            },
-        });
+    form.transform((data) => ({
+        lead_type: data.lead_type,
+        name: data.name,
+        phone: data.phone,
+        email: data.email || null,
+        region: data.region || null,
+        vehicle_preference: data.vehicle_preference || null,
+        notes: data.notes || null,
+        source: data.source,
+    })).post(route('get-started.store'), {
+        onError: () => {
+            const firstError = Object.keys(form.errors)[0];
+            if (firstError) {
+                const el = document.querySelector(`[name="${firstError}"]`) as HTMLElement | null;
+                el?.focus();
+                el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        },
+    });
 }
 
 function chooseType(t: LeadType) {
@@ -74,22 +72,18 @@ const orderedTypes = computed(() =>
         <section class="border-b border-border/40">
             <div class="mx-auto grid max-w-7xl grid-cols-12 gap-y-8 px-4 py-10 sm:gap-y-10 sm:px-6 sm:py-14 lg:gap-x-10 lg:px-10 lg:py-16">
                 <div class="col-span-12 lg:col-span-7">
-                    <p class="text-[10px] uppercase tracking-[0.2em] text-muted-foreground sm:text-xs">
-                        Get started
-                    </p>
+                    <p class="text-[10px] uppercase tracking-[0.2em] text-muted-foreground sm:text-xs">Get started</p>
                     <h1 class="mt-3 text-3xl font-medium leading-tight tracking-tightest text-foreground sm:mt-4 sm:text-4xl lg:text-5xl">
                         Tell us about you.<br />
                         Then we talk.
                     </h1>
                     <p class="mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground sm:mt-5">
-                        A real person reads every submission and gets back within 24 hours on the number you give us.
-                        No long PDFs, no queueing at branches.
+                        A real person reads every submission and gets back within 24 hours on the number you give us. No long PDFs, no queueing at
+                        branches.
                     </p>
                     <div class="mt-5 inline-flex items-start gap-3 text-xs text-muted-foreground">
                         <ShieldCheck class="size-4 shrink-0 translate-y-0.5 text-foreground" />
-                        <span class="leading-relaxed">
-                            Your details stay with our staff and authorised partners. We never sell data.
-                        </span>
+                        <span class="leading-relaxed"> Your details stay with our staff and authorised partners. We never sell data. </span>
                     </div>
                 </div>
                 <div class="col-span-12 lg:col-span-5">
@@ -101,12 +95,8 @@ const orderedTypes = computed(() =>
                             loading="eager"
                         />
                         <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent p-4 pt-12 sm:p-5 sm:pt-16">
-                            <p class="text-[10px] uppercase tracking-[0.22em] text-white/70">
-                                Currently in inventory
-                            </p>
-                            <p class="mt-1 text-sm font-medium tracking-tight text-white sm:text-base">
-                                Changan Eado EV460
-                            </p>
+                            <p class="text-[10px] uppercase tracking-[0.22em] text-white/70">Currently in inventory</p>
+                            <p class="mt-1 text-sm font-medium tracking-tight text-white sm:text-base">Changan Eado EV460</p>
                         </div>
                     </div>
                 </div>
@@ -121,11 +111,7 @@ const orderedTypes = computed(() =>
                     <legend class="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground sm:text-xs">
                         Step 01 · What brings you here?
                     </legend>
-                    <div
-                        class="mt-4 grid grid-cols-2 gap-2.5 sm:mt-5 sm:gap-3 lg:grid-cols-4"
-                        role="radiogroup"
-                        aria-label="Application type"
-                    >
+                    <div class="mt-4 grid grid-cols-2 gap-2.5 sm:mt-5 sm:gap-3 lg:grid-cols-4" role="radiogroup" aria-label="Application type">
                         <button
                             v-for="t in orderedTypes"
                             :key="t.value"
@@ -135,15 +121,13 @@ const orderedTypes = computed(() =>
                             :class="[
                                 'group relative flex flex-col items-start justify-between rounded-2xl bg-muted/40 p-4 text-left transition-all hover:bg-muted/70 sm:p-5',
                                 'min-h-[140px] sm:min-h-[170px]',
-                                form.lead_type === t.value
-                                    ? 'bg-brand/10 ring-2 ring-brand'
-                                    : 'ring-1 ring-transparent',
+                                form.lead_type === t.value ? 'bg-brand/10 ring-2 ring-brand' : 'ring-1 ring-transparent',
                             ]"
                             @click="chooseType(t.value)"
                         >
                             <div
                                 :class="[
-                                    'text-2xl font-medium tracking-tightest tabular-nums transition-colors sm:text-3xl lg:text-4xl',
+                                    'text-2xl font-medium tabular-nums tracking-tightest transition-colors sm:text-3xl lg:text-4xl',
                                     form.lead_type === t.value ? 'text-brand' : 'text-foreground/70 group-hover:text-foreground',
                                 ]"
                             >
@@ -178,9 +162,7 @@ const orderedTypes = computed(() =>
                     </legend>
                     <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
                         <div class="space-y-2">
-                            <label for="field-name" class="block text-xs font-medium text-foreground">
-                                Full name
-                            </label>
+                            <label for="field-name" class="block text-xs font-medium text-foreground"> Full name </label>
                             <input
                                 id="field-name"
                                 v-model="form.name"
@@ -195,9 +177,7 @@ const orderedTypes = computed(() =>
                             <p v-if="form.errors.name" class="text-xs text-destructive">{{ form.errors.name }}</p>
                         </div>
                         <div class="space-y-2">
-                            <label for="field-phone" class="block text-xs font-medium text-foreground">
-                                Phone number
-                            </label>
+                            <label for="field-phone" class="block text-xs font-medium text-foreground"> Phone number </label>
                             <input
                                 id="field-phone"
                                 v-model="form.phone"
@@ -288,9 +268,7 @@ const orderedTypes = computed(() =>
 
                 <!-- Submit -->
                 <div class="flex flex-col gap-4 border-t border-border/40 pt-8 sm:flex-row sm:items-center sm:justify-between">
-                    <p class="text-xs text-muted-foreground">
-                        By sending this you agree to be contacted about your interest.
-                    </p>
+                    <p class="text-xs text-muted-foreground">By sending this you agree to be contacted about your interest.</p>
                     <button
                         type="submit"
                         :disabled="form.processing || !form.lead_type"

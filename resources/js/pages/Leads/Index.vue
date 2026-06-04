@@ -30,16 +30,14 @@ const local = reactive<LeadFilters>({
     direction: props.filters.direction ?? 'desc',
 });
 
-const hasActiveFilter = computed(
-    () => local.status !== '' || local.type !== '' || local.q.trim() !== '',
-);
+const hasActiveFilter = computed(() => local.status !== '' || local.type !== '' || local.q.trim() !== '');
 
 function apply() {
-    router.get(
-        route('leads.index'),
-        Object.fromEntries(Object.entries(local).filter(([, v]) => v !== '')),
-        { preserveState: true, preserveScroll: true, replace: true },
-    );
+    router.get(route('leads.index'), Object.fromEntries(Object.entries(local).filter(([, v]) => v !== '')), {
+        preserveState: true,
+        preserveScroll: true,
+        replace: true,
+    });
 }
 
 function reset() {
@@ -96,12 +94,8 @@ function pageNumberFromLabel(label: string): string {
             <!-- Heading -->
             <header class="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <p class="text-[10px] uppercase tracking-[0.2em] text-muted-foreground sm:text-xs">
-                        Inbox
-                    </p>
-                    <h1 class="mt-1.5 text-3xl font-medium tracking-tightest text-foreground sm:text-4xl">
-                        Leads
-                    </h1>
+                    <p class="text-[10px] uppercase tracking-[0.2em] text-muted-foreground sm:text-xs">Inbox</p>
+                    <h1 class="mt-1.5 text-3xl font-medium tracking-tightest text-foreground sm:text-4xl">Leads</h1>
                     <p class="mt-2 text-sm tabular-nums text-muted-foreground">
                         {{ leads.total }} total
                         <span v-if="hasActiveFilter">· {{ leads.from ?? 0 }}-{{ leads.to ?? 0 }} showing</span>
@@ -118,7 +112,7 @@ function pageNumberFromLabel(label: string): string {
 
             <!-- Filters -->
             <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-                <div class="relative flex-1 min-w-0 sm:max-w-md">
+                <div class="relative min-w-0 flex-1 sm:max-w-md">
                     <Search class="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                     <input
                         v-model="local.q"
@@ -273,10 +267,7 @@ function pageNumberFromLabel(label: string): string {
             </div>
 
             <!-- Empty state -->
-            <div
-                v-else
-                class="flex flex-col items-center justify-center gap-3 rounded-3xl bg-muted/30 px-6 py-16 text-center"
-            >
+            <div v-else class="flex flex-col items-center justify-center gap-3 rounded-3xl bg-muted/30 px-6 py-16 text-center">
                 <div class="inline-flex size-12 items-center justify-center rounded-full bg-background/80 text-muted-foreground">
                     <Inbox class="size-5" />
                 </div>
@@ -285,9 +276,7 @@ function pageNumberFromLabel(label: string): string {
                 </p>
                 <p class="max-w-md text-sm text-muted-foreground">
                     {{
-                        hasActiveFilter
-                            ? 'Try widening the search or clearing the filters.'
-                            : 'Share /apply with prospects, or create one yourself.'
+                        hasActiveFilter ? 'Try widening the search or clearing the filters.' : 'Share /apply with prospects, or create one yourself.'
                     }}
                 </p>
                 <div class="mt-3 flex gap-3">
@@ -310,13 +299,8 @@ function pageNumberFromLabel(label: string): string {
             </div>
 
             <!-- Pagination -->
-            <nav
-                v-if="leads.data.length && leads.last_page > 1"
-                class="flex flex-wrap items-center justify-between gap-3"
-            >
-                <span class="text-xs tabular-nums text-muted-foreground">
-                    Page {{ leads.current_page }} of {{ leads.last_page }}
-                </span>
+            <nav v-if="leads.data.length && leads.last_page > 1" class="flex flex-wrap items-center justify-between gap-3">
+                <span class="text-xs tabular-nums text-muted-foreground"> Page {{ leads.current_page }} of {{ leads.last_page }} </span>
                 <div class="flex items-center gap-1">
                     <component
                         v-for="(link, i) in leads.links"

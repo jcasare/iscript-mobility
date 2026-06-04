@@ -9,25 +9,37 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { fullDate, relativeTime } from '@/lib/relativeTime';
 import type { BreadcrumbItemType, SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/vue3';
-import {
-    ArrowDownRight,
-    ArrowUpRight,
-    Inbox,
-    MapPin,
-    Plus,
-    Sparkles,
-    TrendingUp,
-    Users,
-} from 'lucide-vue-next';
+import { ArrowDownRight, ArrowUpRight, Inbox, MapPin, Plus, Sparkles, TrendingUp, Users } from 'lucide-vue-next';
 import { Motion } from 'motion-v';
 import { computed, reactive } from 'vue';
 
-interface StatusSlice { value: string; label: string; count: number; }
-interface TypeSlice { value: string; label: string; count: number; }
-interface RegionSlice { region: string; count: number; }
-interface HourPoint { hour: number; count: number; }
-interface DailyPoint { date: string; label: string; count: number; }
-interface RangeOption { value: string; label: string; }
+interface StatusSlice {
+    value: string;
+    label: string;
+    count: number;
+}
+interface TypeSlice {
+    value: string;
+    label: string;
+    count: number;
+}
+interface RegionSlice {
+    region: string;
+    count: number;
+}
+interface HourPoint {
+    hour: number;
+    count: number;
+}
+interface DailyPoint {
+    date: string;
+    label: string;
+    count: number;
+}
+interface RangeOption {
+    value: string;
+    label: string;
+}
 interface RecentLead {
     id: number;
     name: string;
@@ -100,9 +112,7 @@ const greeting = computed(() => {
     return 'Good evening';
 });
 const firstName = computed(() => (page.props.auth?.user?.name ?? '').split(' ')[0] || 'there');
-const todayLabel = computed(() =>
-    new Date().toLocaleDateString('en-GH', { weekday: 'long', month: 'long', day: 'numeric' }),
-);
+const todayLabel = computed(() => new Date().toLocaleDateString('en-GH', { weekday: 'long', month: 'long', day: 'numeric' }));
 
 const range = computed(() => live.range);
 const metrics = computed(() => live.metrics);
@@ -189,12 +199,8 @@ const rangeKey = computed(() => `${range.value.value}:${range.value.from}:${rang
                         <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand">
                             {{ todayLabel }}
                         </p>
-                        <h1 class="mt-2 text-3xl font-medium tracking-tightest text-foreground sm:text-4xl">
-                            {{ greeting }}, {{ firstName }}.
-                        </h1>
-                        <p class="mt-2 max-w-md text-sm text-muted-foreground">
-                            {{ range.label }} · {{ range.from }} → {{ range.to }}.
-                        </p>
+                        <h1 class="mt-2 text-3xl font-medium tracking-tightest text-foreground sm:text-4xl">{{ greeting }}, {{ firstName }}.</h1>
+                        <p class="mt-2 max-w-md text-sm text-muted-foreground">{{ range.label }} · {{ range.from }} → {{ range.to }}.</p>
                     </div>
                     <Link
                         :href="route('leads.create')"
@@ -212,9 +218,7 @@ const rangeKey = computed(() => `${range.value.value}:${range.value.from}:${rang
             <section class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
                 <Motion as="article" v-bind="fade(0.05)" class="rounded-2xl bg-card p-5 ring-1 ring-border/60">
                     <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
-                            Total leads
-                        </span>
+                        <span class="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground"> Total leads </span>
                         <Users class="size-3.5 text-muted-foreground" />
                     </div>
                     <p class="mt-3 text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
@@ -233,9 +237,7 @@ const rangeKey = computed(() => `${range.value.value}:${range.value.from}:${rang
 
                 <Motion as="article" v-bind="fade(0.1)" class="rounded-2xl bg-card p-5 ring-1 ring-border/60">
                     <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
-                            Open pipeline
-                        </span>
+                        <span class="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground"> Open pipeline </span>
                         <Inbox class="size-3.5 text-muted-foreground" />
                     </div>
                     <p class="mt-3 text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
@@ -249,14 +251,18 @@ const rangeKey = computed(() => `${range.value.value}:${range.value.from}:${rang
                         </span>
                         <span class="text-muted-foreground">vs prev</span>
                     </div>
-                    <Sparkline :key="`spk-2-${rangeKey}`" class="mt-3" :values="statusBreakdown.map((s) => s.count)" :color="'hsl(var(--brand-2))'" :height="32" />
+                    <Sparkline
+                        :key="`spk-2-${rangeKey}`"
+                        class="mt-3"
+                        :values="statusBreakdown.map((s) => s.count)"
+                        :color="'hsl(var(--brand-2))'"
+                        :height="32"
+                    />
                 </Motion>
 
                 <Motion as="article" v-bind="fade(0.15)" class="rounded-2xl bg-card p-5 ring-1 ring-border/60">
                     <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
-                            Conversion rate
-                        </span>
+                        <span class="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground"> Conversion rate </span>
                         <Sparkles class="size-3.5 text-muted-foreground" />
                     </div>
                     <p class="mt-3 text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
@@ -282,9 +288,7 @@ const rangeKey = computed(() => `${range.value.value}:${range.value.from}:${rang
 
                 <Motion as="article" v-bind="fade(0.2)" class="rounded-2xl bg-card p-5 ring-1 ring-border/60">
                     <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
-                            Converted
-                        </span>
+                        <span class="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground"> Converted </span>
                         <TrendingUp class="size-3.5 text-muted-foreground" />
                     </div>
                     <p class="mt-3 text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
@@ -314,9 +318,7 @@ const rangeKey = computed(() => `${range.value.value}:${range.value.from}:${rang
                         <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                             {{ range.label }}
                         </p>
-                        <h2 class="mt-1 text-lg font-medium tracking-tight text-foreground">
-                            Leads created over time
-                        </h2>
+                        <h2 class="mt-1 text-lg font-medium tracking-tight text-foreground">Leads created over time</h2>
                     </div>
                     <div class="flex flex-wrap items-baseline gap-6 text-xs">
                         <div>
@@ -346,7 +348,11 @@ const rangeKey = computed(() => `${range.value.value}:${range.value.from}:${rang
                         <span class="inline-flex items-center gap-1.5">
                             <span
                                 class="block h-px w-4"
-                                style="background-image: linear-gradient(to right, hsl(var(--muted-foreground)) 50%, transparent 0); background-size: 4px 1px; background-repeat: repeat-x"
+                                style="
+                                    background-image: linear-gradient(to right, hsl(var(--muted-foreground)) 50%, transparent 0);
+                                    background-size: 4px 1px;
+                                    background-repeat: repeat-x;
+                                "
                             />
                             Previous
                         </span>
@@ -359,16 +365,10 @@ const rangeKey = computed(() => `${range.value.value}:${range.value.from}:${rang
                 <Motion as="article" v-bind="fade(0.3)" class="rounded-3xl bg-card p-6 ring-1 ring-border/60 lg:col-span-3">
                     <header class="flex items-end justify-between gap-3">
                         <div>
-                            <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                                Pipeline distribution
-                            </p>
-                            <h2 class="mt-1 text-lg font-medium tracking-tight text-foreground">
-                                Where leads sit right now
-                            </h2>
+                            <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Pipeline distribution</p>
+                            <h2 class="mt-1 text-lg font-medium tracking-tight text-foreground">Where leads sit right now</h2>
                         </div>
-                        <Link :href="route('leads.index')" class="text-xs font-medium text-brand hover:underline">
-                            View all
-                        </Link>
+                        <Link :href="route('leads.index')" class="text-xs font-medium text-brand hover:underline"> View all </Link>
                     </header>
                     <div class="mt-6">
                         <Donut :key="`donut-${rangeKey}`" :slices="donutSlices" :size="220" :thickness="28" />
@@ -378,13 +378,9 @@ const rangeKey = computed(() => `${range.value.value}:${range.value.from}:${rang
                 <Motion as="article" v-bind="fade(0.35)" class="rounded-3xl bg-card p-6 ring-1 ring-border/60 lg:col-span-2">
                     <header class="flex items-center gap-2">
                         <MapPin class="size-3.5 text-muted-foreground" />
-                        <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                            Top regions
-                        </p>
+                        <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Top regions</p>
                     </header>
-                    <h2 class="mt-1 text-lg font-medium tracking-tight text-foreground">
-                        Where leads come from
-                    </h2>
+                    <h2 class="mt-1 text-lg font-medium tracking-tight text-foreground">Where leads come from</h2>
 
                     <ul v-if="regionStats.length" class="mt-5 space-y-3.5">
                         <li v-for="(r, i) in regionStats" :key="r.region" class="space-y-1.5">
@@ -412,12 +408,8 @@ const rangeKey = computed(() => `${range.value.value}:${range.value.from}:${rang
             <Motion as="section" v-bind="fade(0.4)" class="rounded-3xl bg-card p-6 ring-1 ring-border/60">
                 <header class="flex flex-wrap items-end justify-between gap-3">
                     <div>
-                        <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                            Intake pattern
-                        </p>
-                        <h2 class="mt-1 text-lg font-medium tracking-tight text-foreground">
-                            When applications come in
-                        </h2>
+                        <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Intake pattern</p>
+                        <h2 class="mt-1 text-lg font-medium tracking-tight text-foreground">When applications come in</h2>
                     </div>
                     <p v-if="busiestHour !== null" class="text-xs text-muted-foreground">
                         Busiest hour:
@@ -425,11 +417,7 @@ const rangeKey = computed(() => `${range.value.value}:${range.value.from}:${rang
                     </p>
                 </header>
                 <div :key="`hourly-${rangeKey}`" class="mt-5 flex h-32 items-end gap-[3px] sm:h-40 sm:gap-1">
-                    <div
-                        v-for="(h, i) in hourly"
-                        :key="`${rangeKey}-${h.hour}`"
-                        class="group relative flex h-full flex-1 items-end"
-                    >
+                    <div v-for="(h, i) in hourly" :key="`${rangeKey}-${h.hour}`" class="group relative flex h-full flex-1 items-end">
                         <Motion
                             as="div"
                             class="w-full rounded-sm bg-brand/45 transition-colors group-hover:bg-brand"
@@ -452,16 +440,10 @@ const rangeKey = computed(() => `${range.value.value}:${range.value.from}:${rang
             <Motion as="section" v-bind="fade(0.45)" class="rounded-3xl bg-card p-6 ring-1 ring-border/60">
                 <header class="flex items-end justify-between gap-3">
                     <div>
-                        <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                            Recent activity
-                        </p>
-                        <h2 class="mt-1 text-lg font-medium tracking-tight text-foreground">
-                            Latest leads
-                        </h2>
+                        <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Recent activity</p>
+                        <h2 class="mt-1 text-lg font-medium tracking-tight text-foreground">Latest leads</h2>
                     </div>
-                    <Link :href="route('leads.index')" class="text-xs font-medium text-brand hover:underline">
-                        See all
-                    </Link>
+                    <Link :href="route('leads.index')" class="text-xs font-medium text-brand hover:underline"> See all </Link>
                 </header>
 
                 <div v-if="recent.length === 0" class="mt-6 rounded-2xl bg-muted/60 px-4 py-10 text-center text-sm text-muted-foreground">
@@ -481,22 +463,15 @@ const rangeKey = computed(() => `${range.value.value}:${range.value.from}:${rang
                             :href="route('leads.show', lead.id)"
                             class="group flex flex-wrap items-center gap-3 py-3.5 transition-colors hover:bg-muted/40 sm:gap-4 sm:px-1"
                         >
-                            <span
-                                class="grid size-9 shrink-0 place-items-center rounded-full bg-muted text-xs font-medium uppercase text-foreground"
-                            >
+                            <span class="grid size-9 shrink-0 place-items-center rounded-full bg-muted text-xs font-medium uppercase text-foreground">
                                 {{ lead.name.charAt(0) }}
                             </span>
                             <div class="min-w-0 flex-1">
                                 <p class="truncate text-sm font-medium text-foreground">{{ lead.name }}</p>
-                                <p class="truncate text-xs text-muted-foreground">
-                                    {{ lead.lead_type_label }} · {{ lead.phone }}
-                                </p>
+                                <p class="truncate text-xs text-muted-foreground">{{ lead.lead_type_label }} · {{ lead.phone }}</p>
                             </div>
                             <StatusPill :status="lead.status" :label="lead.status_label" />
-                            <span
-                                class="hidden text-xs tabular-nums text-muted-foreground sm:inline"
-                                :title="fullDate(lead.created_at)"
-                            >
+                            <span class="hidden text-xs tabular-nums text-muted-foreground sm:inline" :title="fullDate(lead.created_at)">
                                 {{ relativeTime(lead.created_at) }}
                             </span>
                         </Link>
