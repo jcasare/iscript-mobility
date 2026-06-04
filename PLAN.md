@@ -864,6 +864,30 @@ Subject + body only. The "why" of the change is what belongs in the message.
 
 Same rule. PR descriptions and titles must contain no AI attribution. Skip any default "Generated with" footer that tooling tries to add.
 
+## Branching Strategy
+
+Every phase, feature, or section of work happens on its own branch. `main` only changes via merge after review. Direct pushes to `main` are reserved for foundational policy changes (this section, license headers, etc.) and incident response.
+
+### Naming
+
+- `feature/<kebab-case>` for new functionality (e.g., `feature/internal-lead-dashboard`).
+- `fix/<kebab-case>` for bugfixes (e.g., `fix/wizard-state-leak`).
+- `chore/<kebab-case>` for plumbing (e.g., `chore/upgrade-larastan`).
+- `docs/<kebab-case>` for documentation-only changes.
+
+Branch names are always lowercase, slash-separated, kebab-cased after the slash.
+
+### Workflow
+
+1. Make sure local `main` is up to date: `git checkout main && git pull`.
+2. Branch off: `git checkout -b feature/<name>`.
+3. Commit on that branch with clean messages (no AI attribution).
+4. Push the branch when the work is reviewable: `git push -u origin feature/<name>`.
+5. Open a PR against `main`. The user reviews and merges.
+6. After merge, the contributor deletes the local branch, fetches + pulls `main`, and starts the next branch from there.
+
+`main` should remain green at all times. CI failures on `main` block the next branch from cutting until fixed.
+
 ## Code Comments and Documentation
 
 Code comments, docstrings, and in-repo Markdown (README, PROGRESS, this file, etc.) must read as the team's own work. No "AI noted that…", no Anthropic links, no assistant attribution.

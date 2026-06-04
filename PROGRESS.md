@@ -29,6 +29,8 @@ Enterprise mobility platform — automotive CRM, vehicle inventory, contracts (W
 - **CD**: Hybrid — GitHub Actions triggers a Laravel Forge deploy webhook only on green CI against `main`. Pre-deploy hook backs up DB to R2 before `migrate --force`.
 - **Deployment target**: Hetzner Cloud VPS via Laravel Forge. Postgres co-located initially. R2 stays external.
 - **Frontend aesthetic**: see [PLAN.md § Frontend Design & User Experience Standards](./PLAN.md). Reference products: Linear, Notion, Stripe Dashboard, Ramp, Retool, Attio. Monochrome + one accent, type-led hierarchy, no decorative chrome, dense+elegant tables, subtle motion, mobile-first, dark mode first-class.
+- **Git workflow**: every phase/feature/fix lives on its own branch (`feature/<kebab>`, `fix/<kebab>`, `chore/<kebab>`, `docs/<kebab>`). Push to the branch; user reviews and merges to `main` via PR. See [PLAN.md § Version Control Conventions](./PLAN.md).
+- **Commit messages, PR descriptions, code comments, and in-repo docs contain no AI attribution.** Subject + body only, no co-author trailers, no "generated with" footers. Rule captured in [PLAN.md § Version Control Conventions](./PLAN.md).
 
 ### Repo + paths
 
