@@ -1,0 +1,28 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    paths:
+        - app/
+        - bootstrap/app.php
+        - config/
+        - database/seeders/
+        - database/factories/
+        - routes/
+
+    # Starting at level 3 (catches real type bugs without being noisy about
+    # Eloquent magic accessors or starter-kit patterns). Ratchet up via
+    # subsequent chore/ branches once each level is clean.
+    level: 3
+
+    excludePaths:
+        - vendor/*
+        - storage/*
+        - bootstrap/cache/*
+
+    ignoreErrors:
+        # Seeders run with config un-cached (CLI), so env() is safe here.
+        - message: '#Called .env. outside of the config directory#'
+          path: database/seeders/*
+
+    reportUnmatchedIgnoredErrors: false

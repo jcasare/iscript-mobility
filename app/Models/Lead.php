@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\LeadStatus;
 use App\Enums\LeadType;
 use App\Observers\LeadObserver;
+use Database\Factories\LeadFactory;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,10 +13,33 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property int $id
+ * @property string $name
+ * @property string|null $email
+ * @property string $phone
+ * @property LeadType $lead_type
+ * @property LeadStatus $status
+ * @property string|null $source
+ * @property string|null $region
+ * @property string|null $occupation
+ * @property int|null $monthly_income_minor
+ * @property string|null $monthly_income_currency
+ * @property string|null $vehicle_preference
+ * @property string|null $vehicle_label
+ * @property string|null $notes
+ * @property string|null $signature_text
+ * @property \Illuminate\Support\Carbon|null $signed_at
+ * @property int|null $assigned_to_user_id
+ * @property \Illuminate\Support\Carbon|null $converted_at
+ * @property \Illuminate\Support\Carbon|null $rejected_at
+ * @property \Illuminate\Support\Carbon $created_at
+ * @property \Illuminate\Support\Carbon $updated_at
+ */
 #[ObservedBy([LeadObserver::class])]
 class Lead extends Model
 {
-    /** @use HasFactory<\Database\Factories\LeadFactory> */
+    /** @use HasFactory<LeadFactory> */
     use HasFactory;
 
     /** In-memory only; consumed by LeadObserver when status changes. */

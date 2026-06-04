@@ -23,7 +23,7 @@ class LeadIntakeService
 
     public static function default(): self
     {
-        return new self();
+        return new self;
     }
 
     /**
@@ -102,7 +102,9 @@ class LeadIntakeService
             }
 
             foreach ($extras as $extra) {
-                if (! ($extra['file'] ?? null) instanceof UploadedFile) continue;
+                if (! ($extra['file'] ?? null) instanceof UploadedFile) {
+                    continue;
+                }
                 $stored = $this->storeFile($extra['file'], "leads/{$lead->id}/applicant/extras");
                 LeadDocument::create([
                     'lead_id' => $lead->id,
@@ -148,7 +150,9 @@ class LeadIntakeService
                 }
 
                 foreach (($g['extras'] ?? []) as $extra) {
-                    if (! ($extra['file'] ?? null) instanceof UploadedFile) continue;
+                    if (! ($extra['file'] ?? null) instanceof UploadedFile) {
+                        continue;
+                    }
                     $stored = $this->storeFile($extra['file'], "leads/{$lead->id}/guarantor-{$guarantor->position}/extras");
                     $guarantor->documents()->create([
                         'kind' => DocumentKind::Other->value,
