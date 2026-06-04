@@ -195,6 +195,11 @@ class LeadController extends Controller
 
     public function create(): Response
     {
+        $vehicles = collect((array) config('inventory.vehicles'))
+            ->push(['value' => 'other', 'label' => 'Other or not sure yet'])
+            ->values()
+            ->all();
+
         return Inertia::render('Leads/Create', [
             'leadTypes' => $this->leadTypeOptions(),
             'statuses' => $this->statusOptions(),
@@ -203,6 +208,7 @@ class LeadController extends Controller
                 ->orderBy('name')
                 ->get(['id', 'name']),
             'defaultCurrency' => config('branding.default_currency'),
+            'vehicles' => $vehicles,
         ]);
     }
 
@@ -227,6 +233,9 @@ class LeadController extends Controller
     {
         $lead->load([
             'assignedTo:id,name',
+            'documents' => fn ($q) => $q->orderBy('kind'),
+            'guarantors' => fn ($q) => $q->orderBy('position'),
+            'guarantors.documents' => fn ($q) => $q->orderBy('kind'),
             'statusChanges' => fn ($q) => $q->orderByDesc('created_at'),
             'statusChanges.changedBy:id,name',
         ]);
