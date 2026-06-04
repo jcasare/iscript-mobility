@@ -97,6 +97,9 @@ const docKindLabel: Record<string, string> = {
     id_back: 'National ID, back',
     license_front: "Driver's licence, front",
     license_back: "Driver's licence, back",
+    police_clearance: 'Police clearance',
+    proof_of_tenancy: 'Proof of tenancy',
+    utility_bill: 'Utility bill',
     bank_statement: 'Bank statement',
     other: 'Other',
 };
@@ -119,6 +122,10 @@ function isImage(d: LeadDocument): boolean {
 
 const incomeDisplay = computed(() =>
     formatMoney(props.lead.monthly_income_minor, props.lead.monthly_income_currency ?? 'GHS'),
+);
+
+const downpaymentDisplay = computed(() =>
+    formatMoney(props.lead.downpayment_minor, props.lead.downpayment_currency ?? 'GHS'),
 );
 
 const showStatusChanges = computed(() => props.lead.status_changes ?? []);
@@ -214,6 +221,19 @@ const statusOrderLabel: Record<LeadStatus, string> = {
                             <div v-if="lead.monthly_income_minor">
                                 <dt class="text-xs text-muted-foreground">Monthly income</dt>
                                 <dd class="mt-1 font-medium tabular-nums text-foreground">{{ incomeDisplay }}</dd>
+                            </div>
+                            <div v-if="lead.downpayment_minor">
+                                <dt class="text-xs text-muted-foreground">Downpayment</dt>
+                                <dd class="mt-1 font-medium tabular-nums text-foreground">{{ downpaymentDisplay }}</dd>
+                            </div>
+                            <div v-if="lead.emergency_contact_name">
+                                <dt class="text-xs text-muted-foreground">Emergency contact</dt>
+                                <dd class="mt-1 font-medium text-foreground">
+                                    {{ lead.emergency_contact_name }}
+                                    <span v-if="lead.emergency_contact_phone" class="ml-1 text-xs tabular-nums text-muted-foreground">
+                                        · {{ lead.emergency_contact_phone }}
+                                    </span>
+                                </dd>
                             </div>
                             <div v-if="lead.vehicle_preference">
                                 <dt class="text-xs text-muted-foreground">Vehicle of interest</dt>

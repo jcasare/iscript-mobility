@@ -33,6 +33,7 @@ const form = useForm({
     region: '',
     occupation: '',
     income_major: '' as string,
+    downpayment_major: '' as string,
     vehicle_preference: '',
     notes: '',
     source: 'internal',
@@ -43,6 +44,13 @@ const form = useForm({
 const incomeMinor = computed(() => {
     if (form.income_major === '' || form.income_major === null) return null;
     const n = Number(form.income_major);
+    if (Number.isNaN(n) || n < 0) return null;
+    return Math.round(n * 100);
+});
+
+const downpaymentMinor = computed(() => {
+    if (form.downpayment_major === '' || form.downpayment_major === null) return null;
+    const n = Number(form.downpayment_major);
     if (Number.isNaN(n) || n < 0) return null;
     return Math.round(n * 100);
 });
@@ -66,6 +74,8 @@ function submit() {
             occupation: data.occupation || null,
             monthly_income_minor: incomeMinor.value,
             monthly_income_currency: props.defaultCurrency,
+            downpayment_minor: downpaymentMinor.value,
+            downpayment_currency: props.defaultCurrency,
             vehicle_preference: data.vehicle_preference || null,
             notes: data.notes || null,
             source: data.source || 'internal',
@@ -229,6 +239,30 @@ function submit() {
                                     class="block w-full rounded-xl bg-muted/40 px-4 py-3 pl-14 text-sm tabular-nums text-foreground focus:bg-muted/70"
                                 />
                             </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label for="downpayment" class="flex items-center justify-between text-xs font-medium text-foreground">
+                            <span>Downpayment <span class="text-muted-foreground/70">(optional)</span></span>
+                            <span class="text-[10px] uppercase tracking-wider text-muted-foreground">
+                                W&amp;P min GHS 10,000
+                            </span>
+                        </label>
+                        <div class="relative">
+                            <span class="pointer-events-none absolute inset-y-0 left-4 inline-flex items-center text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                                {{ defaultCurrency }}
+                            </span>
+                            <input
+                                id="downpayment"
+                                v-model="form.downpayment_major"
+                                type="number"
+                                inputmode="decimal"
+                                min="0"
+                                step="100"
+                                placeholder="0"
+                                class="block w-full rounded-xl bg-muted/40 px-4 py-3 pl-14 text-sm tabular-nums text-foreground focus:bg-muted/70"
+                            />
                         </div>
                     </div>
                 </fieldset>
