@@ -29,16 +29,14 @@ enum LeadStatus: string
     }
 
     /**
+     * Staff can move a lead to any status except its current one. Reverting
+     * (e.g. contacted -> new) is allowed so mistakes can be undone, with the
+     * change captured in the lead_status_changes audit trail.
+     *
      * @return list<self>
      */
     public function nextAllowed(): array
     {
-        return match ($this) {
-            self::New => [self::Contacted, self::Rejected],
-            self::Contacted => [self::Interview, self::Rejected],
-            self::Interview => [self::Qualified, self::Rejected],
-            self::Qualified => [self::Converted, self::Rejected],
-            self::Rejected, self::Converted => [],
-        };
+        return array_values(array_filter(self::cases(), fn (self $s) => $s !== $this));
     }
 }

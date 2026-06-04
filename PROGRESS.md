@@ -117,17 +117,70 @@ iscript-mobility/
 | 7 | Public Apply page (`/apply`) + ApplyThanks (`/apply/thanks`) | ✅ done |
 | 14 | KYC schema + backend (lead_documents, guarantors, guarantor_documents) | ✅ done |
 | 15 | Work & Pay KYC wizard (`/apply/{lead}/continue`) | ✅ done |
-| 8 | Internal lead dashboard Vue pages (`/leads`, `/leads/create`, `/leads/{lead}`) | ⏳ pending |
+| 13 | Initial git commit + push to GitHub (main + branch workflow) | ✅ done |
+| 8 | Internal lead dashboard (`feature/internal-lead-dashboard` branch, awaiting merge) | ✅ done |
 | 9 | In-app bug reporter + Sentry wiring | ⏳ pending |
 | 10 | Impersonation audit + UI banner | ⏳ pending |
 | 11 | GitHub Actions CI workflow | ⏳ pending |
 | 12 | README (Sail + Herd onboarding) | ⏳ pending |
-| 13 | Initial git commit + push to GitHub | ⏳ pending |
 | 16 | Cross-device email resume link | ⏳ deferred |
 
 ### Subsequent phases (from [PLAN.md](./PLAN.md))
 
 2. Accounts & document vault (R2 wiring + KYC) → 3. Vehicle inventory → 4. Contract engine (Work & Pay, outright, lease, rental) → 5. Billing & ledger (multi-currency, FX rates, snapshots) → 6. Payment integrations (Paystack, Hubtel, MTN MoMo, Vodafone Cash; sandbox creds pending) → 7. Fleet operations + GPS telematics → 8. Analytics & BI → 9. LLM-based decision support.
+
+---
+
+## 2026-06-04 — Internal lead dashboard shipped (awaiting merge to main)
+
+Lives on `feature/internal-lead-dashboard`. Open the PR at
+`https://github.com/jcasare/iscript-mobility/pull/new/feature/internal-lead-dashboard`
+to review and merge.
+
+### Done
+
+**Dashboard pages**
+- `/leads` (Leads/Index.vue): paginated, flat-table listing with a debounced search, status + type filters, "Clear" button, distinct empty states for "no leads yet" vs "no matches", keyboard-navigable rows that click through to detail. Columns are now click-to-sort (name, phone, type, status, region, created_at) with chevron indicators; backend whitelists allowed columns.
+- `/leads/{lead}` (Leads/Show.vue): identity + status pill + relative-time header, two-column main layout, contact + profile + signature + documents + per-guarantor cards, and a redesigned **Pipeline panel** on the side. All six statuses render as pills with the current one disabled/dimmed, the selected target gets a ring, and the confirm form below shows a `current -> target` preview with an audit-log reason textarea.
+- `/leads/create` (Leads/Create.vue): single-step staff intake (same lead-type chooser as `/apply` plus occupation, income, initial status segmented control, assign-to user, source defaults to "internal"). Submits to `leads.store` then redirects to the new lead's detail page.
+
+**Status transitions relaxed**
+- `LeadStatus::nextAllowed()` now returns every status except the current one. Staff can revert (contacted -> new) or exit a terminal state if an earlier transition was a mistake. Every change still goes through `lead_status_changes`, captured with `changed_by_user_id` and optional reason.
+
+**Document presence + presentation**
+- `Lead` model gets a `vehicle_label` accessor mapping the stored value (`changan_eado_ev460`) to the inventory label ("Changan Eado EV460"), with the raw value as a graceful fallback; appended on serialization so the show page always renders the human name.
+- New view + download routes for both `lead_documents` and `guarantor_documents`. View streams inline with the original mime type; download forces an attachment with the original filename. Both role-gated.
+- Show.vue document cards now display as **real thumbnails** for image MIME types (`d.mime.startsWith('image/')`) — 4:3 tiles with the actual image lazy-loaded and a hover scale. Non-images keep a FileText icon tile. The card itself opens the inline view in a new tab; a small Download button beside the filename triggers the forced-download route with `stopPropagation` so it doesn't also fire the parent.
+- Driver's licence front + back already required in `DocumentKind::applicantWorkAndPaySet()`; now they show as actual thumbnails on the lead's detail page along with selfie, ID front/back, and any optional "extras".
+
+**Status pill liveliness**
+- `StatusPill` redesigned: dot wrapped in a positioned container so a separate "ping" ring can animate outward without touching the dot itself. Two layered animations -- a `status-breathe` (scale 1 -> 1.25) on the dot, and `status-ring-out` (scale 0 -> 3x, opacity 0.75 -> 0) on the ring. Keyframes moved outside `@layer base` because Tailwind's pipeline was stripping them.
+- **`new`** uses the gentle pair (calls attention to fresh leads); **`converted`** uses the strong pair (1.35x breathe + 4x ring) for a visible celebration; **`rejected`** is now a muted gray with no glow or motion so failed leads visually recede; every other status keeps a static colored glow (no animation) so a busy table doesn't end up strobing in every direction.
+- `new` colour itself flipped from a dull warm-gray to vibrant pink (hsl(330 88% 60%) light, 330 90% 66% dark) so the animation has a colour worth animating.
+
+**Brand + chrome cleanup**
+- Sidebar header: replaced the leftover Laravel fish SVG + "Laravel Starter Kit" wordmark with a cobalt square containing brand initials (computed from `config('app.name')` -- "iScript Autos" -> "IA") plus the brand name from the same Inertia shared prop. Rename via `.env` and the initials follow automatically.
+- Sidebar body: dropped the starter-kit "Github Repo" + "Documentation" footer items entirely. `NavMain` now accepts a `label` prop instead of hardcoding "Platform" -- the workspace group renders under "Workspace" and future groups (Operations, Finance, Insights) can render under their own headers.
+- `NavMain` bug fix: the starter kit defined its own local `NavItem` with a `url` property while `@/types` exports `NavItem` with `href`. The Link rendered `href=undefined` and the sidebar links did nothing -- replaced with the shared type and `item.href`.
+- Sans typeface swapped from Satoshi to **Onest** (Google Fonts variable 300-800). Satoshi reads as editorial/fashion-magazine; Onest matches the Linear/Notion/Stripe tier the spec references.
+
+**Split-screen staff login**
+- `AuthLayout` now resolves to `AuthSplitLayout` (was `AuthSimpleLayout`).
+- New `AuthSplitLayout`: left 3/5 is a full-bleed Changan Eado EV460 front-detail photo with a diagonal black gradient overlay; on top of it a small cobalt-dot brand mark, a centred "Operations console · Move every lead forward." headline, and a copyright + "Back to site" link at the bottom. Right 2/5 is the form panel: iScript Autos PNG logo (with typographic fallback in dark mode), a "Staff sign-in" kicker, the page-supplied title + description, the slotted form, and a "Trouble signing in?" hint. Mobile collapses to just the form.
+- `Login.vue` copy retuned: title now "Welcome back", description references staff credentials, browser title "Sign in", dropped the "Don't have an account? Sign up" footer since staff are invited rather than self-registered.
+
+### Open / pending
+
+- Internal dashboard branch is in review; needs PR merge to main before the next feature branch cuts.
+- Existing leads created during the very first Apply tests may not have licence + bank-statement uploads since `bank_statement` was added as a required guarantor doc mid-stream. Submit a fresh Work & Pay end-to-end and the new lead will carry the full set.
+- No CI yet -- every regression is caught only by `sail npm run build` locally.
+
+### Next (next feature branches)
+
+1. `feature/ci-workflow` -- GitHub Actions workflow (Pint, Larastan, Pest, ESLint, Prettier --check, Vitest, `npm run build`, `composer audit`, `npm audit`). Pays for itself across every subsequent PR.
+2. `feature/impersonation-banner` -- impersonation_logs migration, lab404 wiring (super-admin can step into anyone except other super-admins, captured in audit table), red banner UI in `AppLayout` with "Return to your account" CTA.
+3. `feature/bug-reporter` -- in-app floating reporter (`bug_reports` table, modal capturing URL + console + screenshot to R2) + Sentry SDK wiring (Laravel + `@sentry/vue`).
+4. `docs/readme` -- onboarding doc covering Sail canonical path, Herd fast-path overrides, repo conventions.
 
 ---
 

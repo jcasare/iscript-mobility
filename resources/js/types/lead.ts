@@ -36,7 +36,10 @@ export interface Lead {
     monthly_income_minor: number | null;
     monthly_income_currency: string | null;
     vehicle_preference: string | null;
+    vehicle_label: string | null;
     notes: string | null;
+    signature_text: string | null;
+    signed_at: string | null;
     assigned_to_user_id: number | null;
     assigned_to?: LeadAssignee | null;
     status_changes?: LeadStatusChange[];
@@ -52,7 +55,9 @@ export interface PaginatorLink {
     active: boolean;
 }
 
-export interface PaginatorMeta {
+export interface Paginator<T> {
+    data: T[];
+    links: PaginatorLink[];
     current_page: number;
     from: number | null;
     last_page: number;
@@ -60,16 +65,16 @@ export interface PaginatorMeta {
     to: number | null;
     total: number;
     path: string;
-}
-
-export interface Paginator<T> {
-    data: T[];
-    links: PaginatorLink[];
-    meta: PaginatorMeta;
+    first_page_url: string;
+    last_page_url: string;
+    next_page_url: string | null;
+    prev_page_url: string | null;
 }
 
 export interface LeadFilters {
     status: string;
     type: string;
     q: string;
+    sort: string;
+    direction: 'asc' | 'desc';
 }

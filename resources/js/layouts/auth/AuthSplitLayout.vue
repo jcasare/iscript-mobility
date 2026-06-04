@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import AppLogoIcon from '@/components/AppLogoIcon.vue';
+import type { SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
+import { ArrowUpRight } from 'lucide-vue-next';
+import { computed } from 'vue';
 
-const page = usePage();
-const name = page.props.name;
-const quote = page.props.quote;
+const page = usePage<SharedData>();
+const brandName = computed(() => page.props.branding?.name ?? page.props.name ?? 'iScript Autos');
+const year = new Date().getFullYear();
 
 defineProps<{
     title?: string;
@@ -13,28 +15,85 @@ defineProps<{
 </script>
 
 <template>
-    <div class="relative grid h-dvh flex-col items-center justify-center px-8 sm:px-0 lg:max-w-none lg:grid-cols-2 lg:px-0">
-        <div class="relative hidden h-full flex-col bg-muted p-10 text-white dark:border-r lg:flex">
-            <div class="absolute inset-0 bg-zinc-900" />
-            <Link :href="route('home')" class="relative z-20 flex items-center text-lg font-medium">
-                <AppLogoIcon class="mr-2 size-8 fill-current text-white" />
-                {{ name }}
-            </Link>
-            <div v-if="quote" class="relative z-20 mt-auto">
-                <blockquote class="space-y-2">
-                    <p class="text-lg">&ldquo;{{ quote.message }}&rdquo;</p>
-                    <footer class="text-sm text-neutral-300">{{ quote.author }}</footer>
-                </blockquote>
-            </div>
-        </div>
-        <div class="lg:p-8">
-            <div class="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[350px]">
-                <div class="flex flex-col space-y-2 text-center">
-                    <h1 class="text-xl font-medium tracking-tight" v-if="title">{{ title }}</h1>
-                    <p class="text-sm text-muted-foreground" v-if="description">{{ description }}</p>
+    <div class="grid min-h-svh lg:grid-cols-5">
+        <!-- Image panel -->
+        <aside class="relative hidden overflow-hidden bg-foreground lg:col-span-3 lg:block">
+            <img
+                src="/images/inventory/eado-ev460/front.jpg"
+                alt=""
+                class="absolute inset-0 size-full object-cover"
+            />
+            <div
+                class="absolute inset-0 bg-gradient-to-tr from-black/85 via-black/40 to-transparent"
+                aria-hidden="true"
+            />
+            <div class="relative z-10 flex h-full flex-col justify-between p-10 text-white xl:p-12">
+                <Link
+                    :href="route('home')"
+                    class="inline-flex items-center gap-2 text-sm font-medium tracking-tight transition-opacity hover:opacity-80"
+                >
+                    <span class="inline-block size-1.5 rounded-full bg-brand-2" />
+                    {{ brandName }}
+                </Link>
+
+                <div class="max-w-md space-y-4">
+                    <p class="text-[10px] uppercase tracking-[0.22em] text-white/60">
+                        Operations console
+                    </p>
+                    <h2 class="text-balance text-3xl font-medium leading-[1.05] tracking-tight sm:text-4xl xl:text-5xl">
+                        Move every lead forward.
+                    </h2>
+                    <p class="text-pretty text-sm leading-relaxed text-white/75 sm:text-base">
+                        One workspace for the customer pipeline, the inventory on the lot, the contracts
+                        in motion, and the fleet on the road.
+                    </p>
                 </div>
-                <slot />
+
+                <div class="flex items-center justify-between text-xs text-white/60">
+                    <span class="tabular-nums">&copy; {{ year }} {{ brandName }}</span>
+                    <Link :href="route('home')" class="inline-flex items-center gap-1 transition-opacity hover:opacity-80">
+                        Back to site <ArrowUpRight class="size-3.5" />
+                    </Link>
+                </div>
             </div>
-        </div>
+        </aside>
+
+        <!-- Form panel -->
+        <section class="flex items-center justify-center px-6 py-10 sm:px-10 lg:col-span-2 lg:p-10 xl:p-14">
+            <div class="w-full max-w-sm space-y-10">
+                <header class="space-y-6">
+                    <Link :href="route('home')" class="inline-flex items-center" :aria-label="brandName">
+                        <img
+                            src="/images/logo.png"
+                            :alt="brandName"
+                            class="h-10 w-auto select-none dark:hidden sm:h-12"
+                            draggable="false"
+                        />
+                        <span class="hidden items-baseline gap-2 text-lg font-medium tracking-tight text-foreground dark:inline-flex">
+                            <span class="inline-block size-1.5 translate-y-[-1px] rounded-full bg-brand" />
+                            {{ brandName }}
+                        </span>
+                    </Link>
+
+                    <div class="space-y-1.5">
+                        <p class="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+                            Staff sign-in
+                        </p>
+                        <h1 v-if="title" class="text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
+                            {{ title }}
+                        </h1>
+                        <p v-if="description" class="text-sm leading-relaxed text-muted-foreground">
+                            {{ description }}
+                        </p>
+                    </div>
+                </header>
+
+                <slot />
+
+                <footer class="text-xs text-muted-foreground">
+                    Trouble signing in? Talk to your platform admin.
+                </footer>
+            </div>
+        </section>
     </div>
 </template>
