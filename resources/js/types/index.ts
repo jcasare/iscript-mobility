@@ -21,6 +21,8 @@ export interface Branding {
     legal_name: string;
     support_email: string | null;
     support_phone: string | null;
+    support_phone_alt: string | null;
+    address: string | null;
     default_currency: string;
 }
 

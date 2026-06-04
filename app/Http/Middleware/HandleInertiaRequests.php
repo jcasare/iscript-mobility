@@ -50,6 +50,8 @@ class HandleInertiaRequests extends Middleware
                 'legal_name' => config('branding.legal_name'),
                 'support_email' => config('branding.support_email'),
                 'support_phone' => config('branding.support_phone'),
+                'support_phone_alt' => config('branding.support_phone_alt'),
+                'address' => config('branding.address'),
                 'default_currency' => config('branding.default_currency'),
             ],
             'flash' => [

@@ -10,6 +10,8 @@ return [
 
     'support_phone' => env('BRAND_SUPPORT_PHONE'),
 
+    'support_phone_alt' => env('BRAND_SUPPORT_PHONE_ALT'),
+
     'address' => env('BRAND_ADDRESS'),
 
     'default_currency' => env('DEFAULT_CURRENCY', 'GHS'),
