@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Enums\LeadStatus;
 use App\Enums\LeadType;
+use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -11,7 +12,7 @@ class StoreInternalLeadRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        /** @var \App\Models\User|null $user */
+        /** @var User|null $user */
         $user = $this->user();
 
         return $user !== null && $user->hasAnyRole(['super_admin', 'admin', 'manager', 'agent']);

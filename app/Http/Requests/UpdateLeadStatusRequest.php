@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Enums\LeadStatus;
 use App\Models\Lead;
+use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -12,7 +13,7 @@ class UpdateLeadStatusRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        /** @var \App\Models\User|null $user */
+        /** @var User|null $user */
         $user = $this->user();
 
         return $user !== null && $user->hasAnyRole(['super_admin', 'admin', 'manager', 'agent']);
