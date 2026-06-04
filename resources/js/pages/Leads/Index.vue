@@ -84,8 +84,8 @@ function pageNumberFromLabel(label: string): string {
                         Leads
                     </h1>
                     <p class="mt-2 text-sm tabular-nums text-muted-foreground">
-                        {{ leads.meta.total }} total
-                        <span v-if="hasActiveFilter">· {{ leads.meta.from ?? 0 }}–{{ leads.meta.to ?? 0 }} showing</span>
+                        {{ leads.total }} total
+                        <span v-if="hasActiveFilter">· {{ leads.from ?? 0 }}-{{ leads.to ?? 0 }} showing</span>
                     </p>
                 </div>
                 <Link
@@ -226,11 +226,11 @@ function pageNumberFromLabel(label: string): string {
 
             <!-- Pagination -->
             <nav
-                v-if="leads.data.length && leads.meta.last_page > 1"
+                v-if="leads.data.length && leads.last_page > 1"
                 class="flex flex-wrap items-center justify-between gap-3"
             >
                 <span class="text-xs tabular-nums text-muted-foreground">
-                    Page {{ leads.meta.current_page }} of {{ leads.meta.last_page }}
+                    Page {{ leads.current_page }} of {{ leads.last_page }}
                 </span>
                 <div class="flex items-center gap-1">
                     <component

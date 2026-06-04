@@ -52,7 +52,9 @@ export interface PaginatorLink {
     active: boolean;
 }
 
-export interface PaginatorMeta {
+export interface Paginator<T> {
+    data: T[];
+    links: PaginatorLink[];
     current_page: number;
     from: number | null;
     last_page: number;
@@ -60,12 +62,10 @@ export interface PaginatorMeta {
     to: number | null;
     total: number;
     path: string;
-}
-
-export interface Paginator<T> {
-    data: T[];
-    links: PaginatorLink[];
-    meta: PaginatorMeta;
+    first_page_url: string;
+    last_page_url: string;
+    next_page_url: string | null;
+    prev_page_url: string | null;
 }
 
 export interface LeadFilters {
