@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -38,12 +39,23 @@ class HandleInertiaRequests extends Middleware
     {
         [$message, $author] = str(Inspiring::quotes()->random())->explode('-');
 
+        /** @var User|null $current */
+        $current = $request->user();
+        $impersonatorId = session()->get((string) config('laravel-impersonate.session_key', 'impersonated_by'));
+        $impersonator = is_numeric($impersonatorId) ? User::find((int) $impersonatorId) : null;
+
         return array_merge(parent::share($request), [
             ...parent::share($request),
             'name' => config('app.name'),
             'quote' => ['message' => trim($message), 'author' => trim($author)],
             'auth' => [
-                'user' => $request->user(),
+                'user' => $current ? array_merge($current->only(['id', 'name', 'email']), [
+                    'roles' => $current->getRoleNames()->all(),
+                ]) : null,
+            ],
+            'impersonation' => [
+                'active' => $current !== null && $impersonator !== null,
+                'impersonator' => $impersonator?->only(['id', 'name', 'email']),
             ],
             'branding' => [
                 'name' => config('branding.name'),
