@@ -19,6 +19,10 @@ Route::post('get-started', [LeadController::class, 'submitApplication'])
     ->name('get-started.store');
 Route::get('get-started/thanks', [LeadController::class, 'applyThanks'])->name('get-started.thanks');
 
+Route::get('contact', function () {
+    return Inertia::render('Contact');
+})->name('contact');
+
 // Work & Pay KYC continuation (signed URLs, valid 7 days).
 Route::get('get-started/{lead}/continue', [LeadController::class, 'continueApplication'])
     ->middleware('signed')

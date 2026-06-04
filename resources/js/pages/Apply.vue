@@ -70,25 +70,45 @@ const orderedTypes = computed(() =>
     <Head :title="`Get started · ${brandName}`" />
 
     <MarketingLayout>
-        <!-- COMPACT INTRO -->
+        <!-- COMPACT INTRO + IMAGE -->
         <section class="border-b border-border/40">
-            <div class="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14 lg:px-10 lg:py-16">
-                <p class="text-[10px] uppercase tracking-[0.2em] text-muted-foreground sm:text-xs">
-                    Get started
-                </p>
-                <h1 class="mt-3 text-3xl font-medium leading-tight tracking-tightest text-foreground sm:mt-4 sm:text-4xl lg:text-5xl">
-                    Tell us about you.<br />
-                    Then we talk.
-                </h1>
-                <p class="mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground sm:mt-5">
-                    A real person reads every submission and gets back within 24 hours on the number you give us.
-                    No long PDFs, no queueing at branches.
-                </p>
-                <div class="mt-5 inline-flex items-start gap-3 text-xs text-muted-foreground">
-                    <ShieldCheck class="size-4 shrink-0 translate-y-0.5 text-foreground" />
-                    <span class="leading-relaxed">
-                        Your details stay with our staff and authorised partners. We never sell data.
-                    </span>
+            <div class="mx-auto grid max-w-7xl grid-cols-12 gap-y-8 px-4 py-10 sm:gap-y-10 sm:px-6 sm:py-14 lg:gap-x-10 lg:px-10 lg:py-16">
+                <div class="col-span-12 lg:col-span-7">
+                    <p class="text-[10px] uppercase tracking-[0.2em] text-muted-foreground sm:text-xs">
+                        Get started
+                    </p>
+                    <h1 class="mt-3 text-3xl font-medium leading-tight tracking-tightest text-foreground sm:mt-4 sm:text-4xl lg:text-5xl">
+                        Tell us about you.<br />
+                        Then we talk.
+                    </h1>
+                    <p class="mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground sm:mt-5">
+                        A real person reads every submission and gets back within 24 hours on the number you give us.
+                        No long PDFs, no queueing at branches.
+                    </p>
+                    <div class="mt-5 inline-flex items-start gap-3 text-xs text-muted-foreground">
+                        <ShieldCheck class="size-4 shrink-0 translate-y-0.5 text-foreground" />
+                        <span class="leading-relaxed">
+                            Your details stay with our staff and authorised partners. We never sell data.
+                        </span>
+                    </div>
+                </div>
+                <div class="col-span-12 lg:col-span-5">
+                    <div class="relative aspect-[4/3] overflow-hidden rounded-3xl bg-muted/60 sm:aspect-[16/10] lg:aspect-[4/3]">
+                        <img
+                            src="/images/inventory/eado-ev460/exterior.jpg"
+                            alt="Changan Eado EV460 on the lot"
+                            class="size-full object-cover"
+                            loading="eager"
+                        />
+                        <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent p-4 pt-12 sm:p-5 sm:pt-16">
+                            <p class="text-[10px] uppercase tracking-[0.22em] text-white/70">
+                                Currently in inventory
+                            </p>
+                            <p class="mt-1 text-sm font-medium tracking-tight text-white sm:text-base">
+                                Changan Eado EV460
+                            </p>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -98,7 +118,7 @@ const orderedTypes = computed(() =>
             <form class="space-y-10 sm:space-y-12" @submit.prevent="submit">
                 <!-- Lead type chooser -->
                 <fieldset>
-                    <legend class="text-[10px] uppercase tracking-[0.18em] text-muted-foreground sm:text-xs">
+                    <legend class="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground sm:text-xs">
                         Step 01 · What brings you here?
                     </legend>
                     <div
@@ -153,7 +173,7 @@ const orderedTypes = computed(() =>
 
                 <!-- Contact -->
                 <fieldset class="space-y-6">
-                    <legend class="text-[10px] uppercase tracking-[0.18em] text-muted-foreground sm:text-xs">
+                    <legend class="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground sm:text-xs">
                         Step 02 · How do we reach you?
                     </legend>
                     <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
@@ -229,7 +249,7 @@ const orderedTypes = computed(() =>
 
                 <!-- Vehicle + notes -->
                 <fieldset class="space-y-6">
-                    <legend class="text-[10px] uppercase tracking-[0.18em] text-muted-foreground sm:text-xs">
+                    <legend class="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground sm:text-xs">
                         Step 03 · What you're looking for
                     </legend>
 

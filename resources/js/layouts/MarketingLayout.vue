@@ -27,6 +27,12 @@ function toggleTheme() {
                 <Wordmark size="md" />
                 <nav class="flex items-center gap-1 text-sm">
                     <Link
+                        :href="route('contact')"
+                        class="hidden rounded-full px-3 py-1.5 text-muted-foreground transition-colors hover:text-foreground sm:inline-flex"
+                    >
+                        Contact
+                    </Link>
+                    <Link
                         :href="route('login')"
                         class="hidden rounded-full px-3 py-1.5 text-muted-foreground transition-colors hover:text-foreground sm:inline-flex"
                     >
@@ -57,9 +63,12 @@ function toggleTheme() {
 
         <footer class="mt-16 border-t border-border/60 sm:mt-24">
             <div class="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-10 lg:px-10">
-                <div class="flex flex-wrap items-center gap-4 sm:gap-6">
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-2 sm:gap-x-5">
                     <Wordmark size="md" />
-                    <span class="tabular-nums">© {{ year }}</span>
+                    <span class="text-xs">
+                        Powered by <span class="font-medium tracking-tight text-foreground/80">iScript</span>
+                    </span>
+                    <span class="text-xs tabular-nums">© {{ year }}</span>
                 </div>
                 <div class="flex flex-col gap-1 sm:items-end">
                     <span v-if="supportEmail">

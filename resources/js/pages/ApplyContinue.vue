@@ -351,7 +351,7 @@ watch(
                 <section v-show="step === 1" class="space-y-10">
                     <!-- About you + downpayment -->
                     <fieldset class="space-y-6">
-                        <legend class="text-[10px] uppercase tracking-[0.18em] text-muted-foreground sm:text-xs">
+                        <legend class="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground sm:text-xs">
                             About you and your downpayment
                         </legend>
                         <p class="-mt-3 text-xs leading-relaxed text-muted-foreground">
@@ -430,7 +430,7 @@ watch(
 
                     <!-- Emergency contact (required for W&P drivers) -->
                     <fieldset class="space-y-6">
-                        <legend class="text-[10px] uppercase tracking-[0.18em] text-muted-foreground sm:text-xs">
+                        <legend class="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground sm:text-xs">
                             Emergency contact
                         </legend>
                         <p class="-mt-3 text-xs leading-relaxed text-muted-foreground">
@@ -507,7 +507,7 @@ watch(
 
                     <!-- Extra documents -->
                     <fieldset class="space-y-4">
-                        <legend class="text-[10px] uppercase tracking-[0.18em] text-muted-foreground sm:text-xs">
+                        <legend class="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground sm:text-xs">
                             Extra documents (optional)
                         </legend>
                         <p class="-mt-2 text-xs leading-relaxed text-muted-foreground">
@@ -687,7 +687,7 @@ watch(
 
                     <!-- Guarantor extras -->
                     <fieldset class="space-y-4">
-                        <legend class="text-[10px] uppercase tracking-[0.18em] text-muted-foreground sm:text-xs">
+                        <legend class="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground sm:text-xs">
                             Extra documents (optional)
                         </legend>
                         <p class="-mt-2 text-xs leading-relaxed text-muted-foreground">
