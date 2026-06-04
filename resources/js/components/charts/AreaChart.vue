@@ -2,7 +2,10 @@
 import { useReducedMotion } from 'motion-v';
 import { computed, ref } from 'vue';
 
-interface Point { label: string; count: number; }
+interface Point {
+    label: string;
+    count: number;
+}
 
 interface Props {
     series: Point[];
@@ -24,9 +27,7 @@ const padR = 4;
 const padT = 12;
 const padB = 24;
 
-const max = computed(() =>
-    Math.max(1, ...props.series.map((p) => p.count), ...(props.comparison ?? []).map((p) => p.count)),
-);
+const max = computed(() => Math.max(1, ...props.series.map((p) => p.count), ...(props.comparison ?? []).map((p) => p.count)));
 
 function projectSeries(series: Point[]): { x: number; y: number; label: string; count: number }[] {
     if (series.length === 0) return [];
@@ -180,14 +181,7 @@ const hovered = computed(() => (hover.value === null ? null : props.series[hover
             />
 
             <g v-if="hover !== null">
-                <line
-                    :x1="hoverX"
-                    :x2="hoverX"
-                    :y1="padT"
-                    :y2="H - padB"
-                    stroke="hsl(var(--border))"
-                    stroke-width="0.75"
-                />
+                <line :x1="hoverX" :x2="hoverX" :y1="padT" :y2="H - padB" stroke="hsl(var(--border))" stroke-width="0.75" />
                 <circle :cx="hoverX" :cy="hoverY" r="6" :fill="color" fill-opacity="0.18" />
                 <circle :cx="hoverX" :cy="hoverY" r="3.5" :fill="color" />
             </g>
@@ -206,14 +200,26 @@ const hovered = computed(() => (hover.value === null ? null : props.series[hover
 
 <style scoped>
 @keyframes line-draw {
-    to { stroke-dashoffset: 0; }
+    to {
+        stroke-dashoffset: 0;
+    }
 }
 @keyframes area-fade {
-    from { opacity: 0; transform: scaleY(0.6); }
-    to { opacity: 1; transform: scaleY(1); }
+    from {
+        opacity: 0;
+        transform: scaleY(0.6);
+    }
+    to {
+        opacity: 1;
+        transform: scaleY(1);
+    }
 }
 @keyframes ghost-fade {
-    from { opacity: 0; }
-    to { opacity: 0.55; }
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 0.55;
+    }
 }
 </style>

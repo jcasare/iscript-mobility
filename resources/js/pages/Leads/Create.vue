@@ -7,7 +7,10 @@ import { Head, useForm } from '@inertiajs/vue3';
 import { ArrowRight, Check } from 'lucide-vue-next';
 import { computed } from 'vue';
 
-interface Vehicle { value: string; label: string; }
+interface Vehicle {
+    value: string;
+    label: string;
+}
 
 interface Props {
     leadTypes: Option<LeadType>[];
@@ -55,36 +58,30 @@ const downpaymentMinor = computed(() => {
     return Math.round(n * 100);
 });
 
-const intakeStatuses = computed(() =>
-    props.statuses.filter((s) => ['new', 'contacted', 'interview'].includes(s.value)),
-);
+const intakeStatuses = computed(() => props.statuses.filter((s) => ['new', 'contacted', 'interview'].includes(s.value)));
 
-const orderedTypes = computed(() =>
-    props.leadTypes.map((t) => ({ ...t, meta: LEAD_TYPE_META[t.value] })),
-);
+const orderedTypes = computed(() => props.leadTypes.map((t) => ({ ...t, meta: LEAD_TYPE_META[t.value] })));
 
 function submit() {
-    form
-        .transform((data) => ({
-            lead_type: data.lead_type,
-            name: data.name,
-            phone: data.phone,
-            email: data.email || null,
-            region: data.region || null,
-            occupation: data.occupation || null,
-            monthly_income_minor: incomeMinor.value,
-            monthly_income_currency: props.defaultCurrency,
-            downpayment_minor: downpaymentMinor.value,
-            downpayment_currency: props.defaultCurrency,
-            vehicle_preference: data.vehicle_preference || null,
-            notes: data.notes || null,
-            source: data.source || 'internal',
-            status: data.status,
-            assigned_to_user_id: data.assigned_to_user_id || null,
-        }))
-        .post(route('leads.store'), {
-            preserveScroll: true,
-        });
+    form.transform((data) => ({
+        lead_type: data.lead_type,
+        name: data.name,
+        phone: data.phone,
+        email: data.email || null,
+        region: data.region || null,
+        occupation: data.occupation || null,
+        monthly_income_minor: incomeMinor.value,
+        monthly_income_currency: props.defaultCurrency,
+        downpayment_minor: downpaymentMinor.value,
+        downpayment_currency: props.defaultCurrency,
+        vehicle_preference: data.vehicle_preference || null,
+        notes: data.notes || null,
+        source: data.source || 'internal',
+        status: data.status,
+        assigned_to_user_id: data.assigned_to_user_id || null,
+    })).post(route('leads.store'), {
+        preserveScroll: true,
+    });
 }
 </script>
 
@@ -94,12 +91,8 @@ function submit() {
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 p-4 sm:p-6 lg:p-8">
             <header>
-                <p class="text-[10px] uppercase tracking-[0.2em] text-muted-foreground sm:text-xs">
-                    Intake
-                </p>
-                <h1 class="mt-1.5 text-3xl font-medium tracking-tightest text-foreground sm:text-4xl">
-                    New lead
-                </h1>
+                <p class="text-[10px] uppercase tracking-[0.2em] text-muted-foreground sm:text-xs">Intake</p>
+                <h1 class="mt-1.5 text-3xl font-medium tracking-tightest text-foreground sm:text-4xl">New lead</h1>
                 <p class="mt-2 max-w-xl text-sm text-muted-foreground">
                     Logging a walk-in, phone, or WhatsApp lead. Anything you can capture here saves a callback later.
                 </p>
@@ -121,15 +114,13 @@ function submit() {
                             :class="[
                                 'group relative flex flex-col items-start justify-between rounded-2xl bg-muted/40 p-4 text-left transition-all hover:bg-muted/70 sm:p-5',
                                 'min-h-[120px] sm:min-h-[140px]',
-                                form.lead_type === t.value
-                                    ? 'bg-brand/10 ring-2 ring-brand'
-                                    : 'ring-1 ring-transparent',
+                                form.lead_type === t.value ? 'bg-brand/10 ring-2 ring-brand' : 'ring-1 ring-transparent',
                             ]"
                             @click="form.lead_type = t.value"
                         >
                             <div
                                 :class="[
-                                    'text-2xl font-medium tracking-tightest tabular-nums transition-colors sm:text-3xl',
+                                    'text-2xl font-medium tabular-nums tracking-tightest transition-colors sm:text-3xl',
                                     form.lead_type === t.value ? 'text-brand' : 'text-foreground/70 group-hover:text-foreground',
                                 ]"
                             >
@@ -151,9 +142,7 @@ function submit() {
 
                 <!-- Contact -->
                 <fieldset class="space-y-6">
-                    <legend class="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground sm:text-xs">
-                        Step 02 · Their details
-                    </legend>
+                    <legend class="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground sm:text-xs">Step 02 · Their details</legend>
                     <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
                         <div class="space-y-2">
                             <label for="name" class="block text-xs font-medium text-foreground">Full name</label>
@@ -225,7 +214,9 @@ function submit() {
                                 Monthly income <span class="text-muted-foreground/70">(optional)</span>
                             </label>
                             <div class="relative">
-                                <span class="pointer-events-none absolute inset-y-0 left-4 inline-flex items-center text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                                <span
+                                    class="pointer-events-none absolute inset-y-0 left-4 inline-flex items-center text-xs font-medium uppercase tracking-wider text-muted-foreground"
+                                >
                                     {{ defaultCurrency }}
                                 </span>
                                 <input
@@ -245,12 +236,12 @@ function submit() {
                     <div class="space-y-2">
                         <label for="downpayment" class="flex items-center justify-between text-xs font-medium text-foreground">
                             <span>Downpayment <span class="text-muted-foreground/70">(optional)</span></span>
-                            <span class="text-[10px] uppercase tracking-wider text-muted-foreground">
-                                W&amp;P min GHS 10,000
-                            </span>
+                            <span class="text-[10px] uppercase tracking-wider text-muted-foreground"> W&amp;P min GHS 10,000 </span>
                         </label>
                         <div class="relative">
-                            <span class="pointer-events-none absolute inset-y-0 left-4 inline-flex items-center text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                            <span
+                                class="pointer-events-none absolute inset-y-0 left-4 inline-flex items-center text-xs font-medium uppercase tracking-wider text-muted-foreground"
+                            >
                                 {{ defaultCurrency }}
                             </span>
                             <input
@@ -309,9 +300,7 @@ function submit() {
                                     type="button"
                                     :class="[
                                         'inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium transition-colors',
-                                        form.status === s.value
-                                            ? 'bg-brand text-brand-foreground'
-                                            : 'bg-muted/40 text-foreground hover:bg-muted/70',
+                                        form.status === s.value ? 'bg-brand text-brand-foreground' : 'bg-muted/40 text-foreground hover:bg-muted/70',
                                     ]"
                                     @click="form.status = s.value"
                                 >

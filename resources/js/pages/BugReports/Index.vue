@@ -8,7 +8,11 @@ import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { Bug, ChevronLeft, ChevronRight, X } from 'lucide-vue-next';
 import { computed, reactive, ref } from 'vue';
 
-interface Reporter { id: number; name: string; email: string; }
+interface Reporter {
+    id: number;
+    name: string;
+    email: string;
+}
 
 interface BugReport {
     id: number;
@@ -39,11 +43,11 @@ const breadcrumbs: BreadcrumbItemType[] = [
 const local = reactive({ status: props.filters.status ?? '' });
 
 function apply() {
-    router.get(
-        route('bug-reports.index'),
-        Object.fromEntries(Object.entries(local).filter(([, v]) => v !== '')),
-        { preserveState: true, preserveScroll: true, replace: true },
-    );
+    router.get(route('bug-reports.index'), Object.fromEntries(Object.entries(local).filter(([, v]) => v !== '')), {
+        preserveState: true,
+        preserveScroll: true,
+        replace: true,
+    });
 }
 
 const statusColor: Record<string, string> = {
@@ -54,9 +58,7 @@ const statusColor: Record<string, string> = {
     wontfix: 'bg-muted/60 text-muted-foreground ring-1 ring-border/60',
 };
 
-const statusLabel = computed(() =>
-    Object.fromEntries(props.statuses.map((s) => [s.value, s.label])),
-);
+const statusLabel = computed(() => Object.fromEntries(props.statuses.map((s) => [s.value, s.label])));
 
 const editing = ref<number | null>(null);
 const transitionForm = useForm({ status: '', triage_notes: '' });
@@ -94,32 +96,18 @@ function pageLabel(label: string): string {
         <div class="flex h-full flex-1 flex-col gap-6 p-4 sm:gap-8 sm:p-6 lg:p-8">
             <header class="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground sm:text-xs">
-                        Quality
-                    </p>
-                    <h1 class="mt-1.5 text-3xl font-medium tracking-tightest text-foreground sm:text-4xl">
-                        Bug reports
-                    </h1>
-                    <p class="mt-2 text-sm tabular-nums text-muted-foreground">
-                        {{ reports.total }} total
-                    </p>
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground sm:text-xs">Quality</p>
+                    <h1 class="mt-1.5 text-3xl font-medium tracking-tightest text-foreground sm:text-4xl">Bug reports</h1>
+                    <p class="mt-2 text-sm tabular-nums text-muted-foreground">{{ reports.total }} total</p>
                 </div>
-                <select
-                    v-model="local.status"
-                    class="rounded-full bg-muted/50 px-4 py-2.5 text-sm text-foreground focus:bg-muted/80"
-                    @change="apply"
-                >
+                <select v-model="local.status" class="rounded-full bg-muted/50 px-4 py-2.5 text-sm text-foreground focus:bg-muted/80" @change="apply">
                     <option value="">All statuses</option>
                     <option v-for="s in statuses" :key="s.value" :value="s.value">{{ s.label }}</option>
                 </select>
             </header>
 
             <div v-if="reports.data.length" class="space-y-3">
-                <article
-                    v-for="r in reports.data"
-                    :key="r.id"
-                    class="rounded-3xl bg-muted/30 p-5 sm:p-6"
-                >
+                <article v-for="r in reports.data" :key="r.id" class="rounded-3xl bg-muted/30 p-5 sm:p-6">
                     <header class="flex flex-wrap items-start justify-between gap-3">
                         <div class="flex flex-wrap items-center gap-3 text-xs">
                             <span :class="cn('rounded-full px-2.5 py-1 text-[11px] font-medium', statusColor[r.status] ?? statusColor.new)">
@@ -128,9 +116,7 @@ function pageLabel(label: string): string {
                             <span class="tabular-nums text-muted-foreground" :title="fullDate(r.created_at)">
                                 {{ relativeTime(r.created_at) }}
                             </span>
-                            <span v-if="r.reporter" class="text-muted-foreground">
-                                · {{ r.reporter.name }}
-                            </span>
+                            <span v-if="r.reporter" class="text-muted-foreground"> · {{ r.reporter.name }} </span>
                         </div>
                         <button
                             v-if="editing !== r.id"
@@ -185,11 +171,7 @@ function pageLabel(label: string): string {
                         <span class="mt-1 block whitespace-pre-line">{{ r.triage_notes }}</span>
                     </p>
 
-                    <form
-                        v-if="editing === r.id"
-                        class="mt-4 space-y-3 border-t border-border/40 pt-4"
-                        @submit.prevent="saveStatus(r.id)"
-                    >
+                    <form v-if="editing === r.id" class="mt-4 space-y-3 border-t border-border/40 pt-4" @submit.prevent="saveStatus(r.id)">
                         <div class="flex flex-wrap gap-1.5">
                             <button
                                 v-for="s in statuses"
@@ -198,9 +180,7 @@ function pageLabel(label: string): string {
                                 :class="
                                     cn(
                                         'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors',
-                                        transitionForm.status === s.value
-                                            ? statusColor[s.value] + ' ring-2'
-                                            : statusColor[s.value],
+                                        transitionForm.status === s.value ? statusColor[s.value] + ' ring-2' : statusColor[s.value],
                                     )
                                 "
                                 @click="transitionForm.status = s.value"
@@ -234,10 +214,7 @@ function pageLabel(label: string): string {
                 </article>
             </div>
 
-            <div
-                v-else
-                class="flex flex-col items-center justify-center gap-3 rounded-3xl bg-muted/30 px-6 py-16 text-center"
-            >
+            <div v-else class="flex flex-col items-center justify-center gap-3 rounded-3xl bg-muted/30 px-6 py-16 text-center">
                 <div class="inline-flex size-12 items-center justify-center rounded-full bg-background/80 text-muted-foreground">
                     <Bug class="size-5" />
                 </div>
@@ -251,20 +228,18 @@ function pageLabel(label: string): string {
                     v-if="local.status"
                     type="button"
                     class="inline-flex items-center gap-1.5 rounded-full bg-muted/60 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
-                    @click="local.status = ''; apply()"
+                    @click="
+                        local.status = '';
+                        apply();
+                    "
                 >
                     <X class="size-3.5" />
                     Clear filter
                 </button>
             </div>
 
-            <nav
-                v-if="reports.data.length && reports.last_page > 1"
-                class="flex flex-wrap items-center justify-between gap-3"
-            >
-                <span class="text-xs tabular-nums text-muted-foreground">
-                    Page {{ reports.current_page }} of {{ reports.last_page }}
-                </span>
+            <nav v-if="reports.data.length && reports.last_page > 1" class="flex flex-wrap items-center justify-between gap-3">
+                <span class="text-xs tabular-nums text-muted-foreground"> Page {{ reports.current_page }} of {{ reports.last_page }} </span>
                 <div class="flex items-center gap-1">
                     <component
                         v-for="(link, i) in reports.links"

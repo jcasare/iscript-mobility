@@ -2,7 +2,10 @@
 import { Calendar, Loader2 } from 'lucide-vue-next';
 import { reactive, ref, watch } from 'vue';
 
-interface Option { value: string; label: string; }
+interface Option {
+    value: string;
+    label: string;
+}
 
 interface Props {
     current: { value: string; label: string; from: string; to: string };
@@ -83,7 +86,12 @@ function applyCustom() {
                 @click="pick(opt.value)"
             >
                 <Loader2 v-if="pending === opt.value" class="size-3 animate-spin" />
-                {{ opt.label.replace(/^Last /, '').replace(/^Year to date$/, 'YTD').replace(/^Custom range$/, 'Custom') }}
+                {{
+                    opt.label
+                        .replace(/^Last /, '')
+                        .replace(/^Year to date$/, 'YTD')
+                        .replace(/^Custom range$/, 'Custom')
+                }}
             </button>
         </div>
         <transition
@@ -91,22 +99,11 @@ function applyCustom() {
             enter-from-class="opacity-0 -translate-y-1"
             enter-to-class="opacity-100 translate-y-0"
         >
-            <div
-                v-if="showCustom"
-                class="flex flex-wrap items-center gap-2 rounded-full bg-muted px-2 py-1.5"
-            >
+            <div v-if="showCustom" class="flex flex-wrap items-center gap-2 rounded-full bg-muted px-2 py-1.5">
                 <Calendar class="ml-1 size-3.5 text-muted-foreground" />
-                <input
-                    v-model="draft.from"
-                    type="date"
-                    class="bg-transparent text-xs tabular-nums text-foreground outline-none"
-                />
+                <input v-model="draft.from" type="date" class="bg-transparent text-xs tabular-nums text-foreground outline-none" />
                 <span class="text-[10px] text-muted-foreground">→</span>
-                <input
-                    v-model="draft.to"
-                    type="date"
-                    class="bg-transparent text-xs tabular-nums text-foreground outline-none"
-                />
+                <input v-model="draft.to" type="date" class="bg-transparent text-xs tabular-nums text-foreground outline-none" />
                 <button
                     type="button"
                     class="inline-flex items-center gap-1 rounded-full bg-brand px-3 py-1 text-[11px] font-medium text-brand-foreground transition-opacity hover:opacity-90 disabled:opacity-60"

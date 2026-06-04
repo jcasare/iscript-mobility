@@ -24,9 +24,7 @@ const workspaceNavItems: NavItem[] = [
 ];
 
 const adminRoles = ['super_admin', 'admin'];
-const isAdmin = computed(() =>
-    (page.props.auth?.user?.roles ?? []).some((r) => adminRoles.includes(r)),
-);
+const isAdmin = computed(() => (page.props.auth?.user?.roles ?? []).some((r) => adminRoles.includes(r)));
 
 const teamNavItems = computed<NavItem[]>(() =>
     isAdmin.value

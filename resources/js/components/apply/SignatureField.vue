@@ -39,18 +39,11 @@ const hasContent = computed(() => value.value.trim().length > 0);
             autocomplete="name"
             class="mt-2 block w-full rounded-xl bg-muted/40 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:bg-muted/70"
         />
-        <div
-            class="mt-3 flex h-20 items-center rounded-xl bg-background/60 px-5 ring-1 ring-border/40"
-        >
-            <span
-                v-if="hasContent"
-                class="font-signature text-3xl leading-none text-foreground sm:text-4xl"
-            >
+        <div class="mt-3 flex h-20 items-center rounded-xl bg-background/60 px-5 ring-1 ring-border/40">
+            <span v-if="hasContent" class="font-signature text-3xl leading-none text-foreground sm:text-4xl">
                 {{ value }}
             </span>
-            <span v-else class="text-xs italic text-muted-foreground/60">
-                Your signature will appear here.
-            </span>
+            <span v-else class="text-xs italic text-muted-foreground/60"> Your signature will appear here. </span>
         </div>
         <p v-if="error" class="mt-2 text-xs text-destructive">{{ error }}</p>
     </div>

@@ -180,7 +180,6 @@
         font-feature-settings: 'tnum';
     }
 
-
     /* Focus ring: uses brand accent at every meaningful focus moment. */
     :focus-visible {
         @apply outline-none ring-2 ring-offset-2 ring-offset-background;
@@ -221,23 +220,45 @@
    need to be reliably available everywhere StatusPill renders. */
 
 @keyframes status-breathe {
-    0%, 100% { transform: scale(1); }
-    50%      { transform: scale(1.25); }
+    0%,
+    100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.25);
+    }
 }
 
 @keyframes status-breathe-strong {
-    0%, 100% { transform: scale(1); }
-    50%      { transform: scale(1.35); }
+    0%,
+    100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.35);
+    }
 }
 
 @keyframes status-ring-out {
-    0%   { transform: scale(0.6); opacity: 0.75; }
-    100% { transform: scale(3);   opacity: 0;    }
+    0% {
+        transform: scale(0.6);
+        opacity: 0.75;
+    }
+    100% {
+        transform: scale(3);
+        opacity: 0;
+    }
 }
 
 @keyframes status-ring-out-strong {
-    0%   { transform: scale(0.8); opacity: 0.9; }
-    100% { transform: scale(4);   opacity: 0;   }
+    0% {
+        transform: scale(0.8);
+        opacity: 0.9;
+    }
+    100% {
+        transform: scale(4);
+        opacity: 0;
+    }
 }
 
 .status-dot-breathe {

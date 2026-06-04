@@ -24,13 +24,9 @@ const isNew = computed(() => props.status === 'new');
 const isConverted = computed(() => props.status === 'converted');
 const hasPing = computed(() => isNew.value || isConverted.value);
 
-const breatheClass = computed(() =>
-    isConverted.value ? 'status-dot-breathe-strong' : isNew.value ? 'status-dot-breathe' : '',
-);
+const breatheClass = computed(() => (isConverted.value ? 'status-dot-breathe-strong' : isNew.value ? 'status-dot-breathe' : ''));
 
-const ringClass = computed(() =>
-    isConverted.value ? 'status-ring-strong' : isNew.value ? 'status-ring' : '',
-);
+const ringClass = computed(() => (isConverted.value ? 'status-ring-strong' : isNew.value ? 'status-ring' : ''));
 
 const dotSize = computed(() => (props.size === 'sm' ? 'size-2' : 'size-2.5'));
 
@@ -55,24 +51,9 @@ const ringStyle = computed(() => ({
 </script>
 
 <template>
-    <span
-        v-if="dotOnly"
-        class="relative inline-flex shrink-0"
-        :class="dotSize"
-        :aria-label="text"
-    >
-        <span
-            v-if="hasPing"
-            class="absolute inset-0 rounded-full"
-            :class="ringClass"
-            :style="ringStyle"
-            aria-hidden="true"
-        />
-        <span
-            class="relative inline-block rounded-full"
-            :class="[dotSize, breatheClass]"
-            :style="dotStyle"
-        />
+    <span v-if="dotOnly" class="relative inline-flex shrink-0" :class="dotSize" :aria-label="text">
+        <span v-if="hasPing" class="absolute inset-0 rounded-full" :class="ringClass" :style="ringStyle" aria-hidden="true" />
+        <span class="relative inline-block rounded-full" :class="[dotSize, breatheClass]" :style="dotStyle" />
     </span>
     <span
         v-else
@@ -85,17 +66,8 @@ const ringStyle = computed(() => ({
         "
     >
         <span class="relative inline-flex shrink-0" :class="dotSize" aria-hidden="true">
-            <span
-                v-if="hasPing"
-                class="absolute inset-0 rounded-full"
-                :class="ringClass"
-                :style="ringStyle"
-            />
-            <span
-                class="relative inline-block rounded-full"
-                :class="[dotSize, breatheClass]"
-                :style="dotStyle"
-            />
+            <span v-if="hasPing" class="absolute inset-0 rounded-full" :class="ringClass" :style="ringStyle" />
+            <span class="relative inline-block rounded-full" :class="[dotSize, breatheClass]" :style="dotStyle" />
         </span>
         {{ text }}
     </span>

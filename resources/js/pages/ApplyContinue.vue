@@ -7,7 +7,10 @@ import { Head, useForm, usePage } from '@inertiajs/vue3';
 import { ArrowLeft, ArrowRight, Check, Plus, ShieldCheck, X } from 'lucide-vue-next';
 import { computed, onMounted, ref, watch } from 'vue';
 
-interface DocOption { value: string; label: string; }
+interface DocOption {
+    value: string;
+    label: string;
+}
 
 interface Props {
     lead: {
@@ -93,9 +96,7 @@ const downpaymentMajorNumeric = computed(() => {
     const n = Number(raw);
     return Number.isNaN(n) ? null : n;
 });
-const downpaymentValid = computed(
-    () => downpaymentMajorNumeric.value !== null && downpaymentMajorNumeric.value >= MIN_DOWNPAYMENT_MAJOR,
-);
+const downpaymentValid = computed(() => downpaymentMajorNumeric.value !== null && downpaymentMajorNumeric.value >= MIN_DOWNPAYMENT_MAJOR);
 
 function addApplicantExtra() {
     form.extras.push({ label: '', file: null });
@@ -125,9 +126,7 @@ const hint = computed(() => {
     return `${mimes} · max ${mb} MB · recommended under 2 MB`;
 });
 
-const applicantDocsValid = computed(() =>
-    props.documentKinds.applicant.every((d) => form.documents[d.value] !== null),
-);
+const applicantDocsValid = computed(() => props.documentKinds.applicant.every((d) => form.documents[d.value] !== null));
 
 function guarantorValid(i: number): boolean {
     const g = form.guarantors[i];
@@ -135,9 +134,7 @@ function guarantorValid(i: number): boolean {
     return props.documentKinds.guarantor.every((d) => g.documents[d.value] !== null);
 }
 
-const emergencyContactValid = computed(
-    () => form.emergency_contact_name.trim().length > 0 && form.emergency_contact_phone.trim().length >= 7,
-);
+const emergencyContactValid = computed(() => form.emergency_contact_name.trim().length > 0 && form.emergency_contact_phone.trim().length >= 7);
 
 const step1Valid = computed(
     () =>
@@ -149,9 +146,7 @@ const step1Valid = computed(
 );
 const step2Valid = computed(() => guarantorValid(0) && consentGuarantor1.value);
 const step3Valid = computed(() => guarantorValid(1) && consentGuarantor2.value);
-const step4Valid = computed(
-    () => step1Valid.value && step2Valid.value && step3Valid.value && consentFinal.value,
-);
+const step4Valid = computed(() => step1Valid.value && step2Valid.value && step3Valid.value && consentFinal.value);
 
 function next() {
     if (step.value === 1 && !step1Valid.value) return;
@@ -168,25 +163,23 @@ function back() {
 
 function submit() {
     if (!step4Valid.value) return;
-    form
-        .transform((data) => {
-            const incomeMajor = (data.monthly_income_major ?? '').toString().trim();
-            const incomeMinor = incomeMajor === '' ? null : Math.round(Number(incomeMajor) * 100);
-            const dpMajor = (data.downpayment_major ?? '').toString().trim();
-            const downpaymentMinor = dpMajor === '' ? null : Math.round(Number(dpMajor) * 100);
-            return { ...data, monthly_income_minor: incomeMinor, downpayment_minor: downpaymentMinor };
-        })
-        .post(props.completeUrl, {
-            forceFormData: true,
-            preserveScroll: true,
-            onSuccess: () => {
-                try {
-                    localStorage.removeItem(persistenceKey.value);
-                } catch {
-                    /* swallow */
-                }
-            },
-        });
+    form.transform((data) => {
+        const incomeMajor = (data.monthly_income_major ?? '').toString().trim();
+        const incomeMinor = incomeMajor === '' ? null : Math.round(Number(incomeMajor) * 100);
+        const dpMajor = (data.downpayment_major ?? '').toString().trim();
+        const downpaymentMinor = dpMajor === '' ? null : Math.round(Number(dpMajor) * 100);
+        return { ...data, monthly_income_minor: incomeMinor, downpayment_minor: downpaymentMinor };
+    }).post(props.completeUrl, {
+        forceFormData: true,
+        preserveScroll: true,
+        onSuccess: () => {
+            try {
+                localStorage.removeItem(persistenceKey.value);
+            } catch {
+                /* swallow */
+            }
+        },
+    });
 }
 
 interface PersistedGuarantor {
@@ -288,7 +281,6 @@ watch(
     },
     { deep: true },
 );
-
 </script>
 
 <template>
@@ -298,46 +290,27 @@ watch(
         <section class="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14 lg:px-10 lg:py-20">
             <!-- Header -->
             <div class="mb-8 sm:mb-10">
-                <p class="text-[10px] uppercase tracking-[0.2em] text-muted-foreground sm:text-xs">
-                    Work &amp; Pay · KYC
-                </p>
+                <p class="text-[10px] uppercase tracking-[0.2em] text-muted-foreground sm:text-xs">Work &amp; Pay · KYC</p>
                 <h1 class="mt-3 text-3xl font-medium leading-tight tracking-tightest text-foreground sm:text-4xl lg:text-5xl">
                     A few details and you're set, {{ lead.name.split(' ')[0] }}.
                 </h1>
                 <p class="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-                    Documents stay encrypted in our vault. Your guarantors must agree to back this application;
-                    we'll only contact them after you submit.
+                    Documents stay encrypted in our vault. Your guarantors must agree to back this application; we'll only contact them after you
+                    submit.
                 </p>
             </div>
 
             <!-- Step indicator -->
             <ol class="mb-10 grid grid-cols-4 gap-2 sm:mb-12 sm:gap-3">
-                <li
-                    v-for="(label, i) in stepLabels"
-                    :key="label"
-                    class="flex flex-col gap-2"
-                >
-                    <span
-                        :class="[
-                            'h-0.5 rounded-full transition-colors',
-                            step >= i + 1 ? 'bg-brand' : 'bg-border',
-                        ]"
-                    />
+                <li v-for="(label, i) in stepLabels" :key="label" class="flex flex-col gap-2">
+                    <span :class="['h-0.5 rounded-full transition-colors', step >= i + 1 ? 'bg-brand' : 'bg-border']" />
                     <div class="flex items-baseline gap-2">
                         <span
-                            :class="[
-                                'text-[10px] font-medium tabular-nums tracking-wider',
-                                step >= i + 1 ? 'text-brand' : 'text-muted-foreground',
-                            ]"
+                            :class="['text-[10px] font-medium tabular-nums tracking-wider', step >= i + 1 ? 'text-brand' : 'text-muted-foreground']"
                         >
                             {{ String(i + 1).padStart(2, '0') }}
                         </span>
-                        <span
-                            :class="[
-                                'truncate text-xs sm:text-sm',
-                                step === i + 1 ? 'font-medium text-foreground' : 'text-muted-foreground',
-                            ]"
-                        >
+                        <span :class="['truncate text-xs sm:text-sm', step === i + 1 ? 'font-medium text-foreground' : 'text-muted-foreground']">
                             {{ label }}
                         </span>
                     </div>
@@ -355,9 +328,8 @@ watch(
                             About you and your downpayment
                         </legend>
                         <p class="-mt-3 text-xs leading-relaxed text-muted-foreground">
-                            The downpayment is required. Occupation and income are optional — if you're getting
-                            this car to start earning (ride-hailing, deliveries), feel free to skip income and
-                            our team will figure it out with you.
+                            The downpayment is required. Occupation and income are optional — if you're getting this car to start earning
+                            (ride-hailing, deliveries), feel free to skip income and our team will figure it out with you.
                         </p>
 
                         <div class="space-y-2 rounded-2xl bg-brand/5 p-5 ring-1 ring-brand/20">
@@ -368,7 +340,9 @@ watch(
                                 </span>
                             </label>
                             <div class="relative">
-                                <span class="pointer-events-none absolute inset-y-0 left-4 inline-flex items-center text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                                <span
+                                    class="pointer-events-none absolute inset-y-0 left-4 inline-flex items-center text-xs font-medium uppercase tracking-wider text-muted-foreground"
+                                >
                                     GHS
                                 </span>
                                 <input
@@ -383,9 +357,7 @@ watch(
                                     class="block w-full rounded-xl bg-background/80 px-4 py-3 pl-14 text-sm tabular-nums text-foreground placeholder:text-muted-foreground/60 focus:bg-background"
                                 />
                             </div>
-                            <p class="text-[11px] text-muted-foreground">
-                                What you can put down today against the total Work &amp; Pay package.
-                            </p>
+                            <p class="text-[11px] text-muted-foreground">What you can put down today against the total Work &amp; Pay package.</p>
                             <p v-if="form.errors.downpayment_minor" class="text-xs text-destructive">
                                 {{ form.errors.downpayment_minor }}
                             </p>
@@ -410,7 +382,9 @@ watch(
                                     Monthly income <span class="text-muted-foreground/70">(optional)</span>
                                 </label>
                                 <div class="relative">
-                                    <span class="pointer-events-none absolute inset-y-0 left-4 inline-flex items-center text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                                    <span
+                                        class="pointer-events-none absolute inset-y-0 left-4 inline-flex items-center text-xs font-medium uppercase tracking-wider text-muted-foreground"
+                                    >
                                         GHS
                                     </span>
                                     <input
@@ -430,12 +404,9 @@ watch(
 
                     <!-- Emergency contact (required for W&P drivers) -->
                     <fieldset class="space-y-6">
-                        <legend class="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground sm:text-xs">
-                            Emergency contact
-                        </legend>
+                        <legend class="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground sm:text-xs">Emergency contact</legend>
                         <p class="-mt-3 text-xs leading-relaxed text-muted-foreground">
-                            Someone we can reach if we can't reach you. Best to pick a family member or close
-                            friend who knows about this application.
+                            Someone we can reach if we can't reach you. Best to pick a family member or close friend who knows about this application.
                         </p>
                         <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
                             <div class="space-y-2">
@@ -476,12 +447,9 @@ watch(
                     </fieldset>
 
                     <div>
-                        <h2 class="text-xl font-medium tracking-tight text-foreground sm:text-2xl">
-                            Your identity
-                        </h2>
+                        <h2 class="text-xl font-medium tracking-tight text-foreground sm:text-2xl">Your identity</h2>
                         <p class="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
-                            Upload clear photos or scans. We need to see your full face for the selfie and all four
-                            corners of each ID.
+                            Upload clear photos or scans. We need to see your full face for the selfie and all four corners of each ID.
                         </p>
                     </div>
 
@@ -530,12 +498,7 @@ watch(
                                     <X class="size-4" />
                                 </button>
                             </div>
-                            <FileField
-                                v-model="e.file"
-                                label="File"
-                                :hint="hint"
-                                :accept="acceptedMimes.map((m) => '.' + m).join(',')"
-                            />
+                            <FileField v-model="e.file" label="File" :hint="hint" :accept="acceptedMimes.map((m) => '.' + m).join(',')" />
                         </div>
                         <button
                             type="button"
@@ -548,14 +511,10 @@ watch(
                     </fieldset>
 
                     <label class="flex items-start gap-3 rounded-2xl bg-muted/40 p-4 text-sm text-foreground">
-                        <input
-                            v-model="consentApplicant"
-                            type="checkbox"
-                            class="mt-0.5 size-4 shrink-0 rounded border-border accent-brand"
-                        />
+                        <input v-model="consentApplicant" type="checkbox" class="mt-0.5 size-4 shrink-0 rounded border-border accent-brand" />
                         <span class="leading-relaxed">
-                            I confirm the documents above are mine and the typed signature above is my own.
-                            I authorise <span class="font-medium">{{ brandName }}</span> to verify them.
+                            I confirm the documents above are mine and the typed signature above is my own. I authorise
+                            <span class="font-medium">{{ brandName }}</span> to verify them.
                         </span>
                     </label>
                 </section>
@@ -564,30 +523,19 @@ watch(
                      STEP 2 — GUARANTOR 1
                      STEP 3 — GUARANTOR 2
                 ============================================================ -->
-                <section
-                    v-for="(g, gi) in form.guarantors"
-                    v-show="step === gi + 2"
-                    :key="`g-${gi}`"
-                    class="space-y-10"
-                >
+                <section v-for="(g, gi) in form.guarantors" v-show="step === gi + 2" :key="`g-${gi}`" class="space-y-10">
                     <div>
-                        <p class="text-[10px] uppercase tracking-[0.18em] text-muted-foreground sm:text-xs">
-                            Guarantor {{ gi + 1 }} of 2
-                        </p>
-                        <h2 class="mt-2 text-xl font-medium tracking-tight text-foreground sm:text-2xl">
-                            Someone who'll vouch for you.
-                        </h2>
+                        <p class="text-[10px] uppercase tracking-[0.18em] text-muted-foreground sm:text-xs">Guarantor {{ gi + 1 }} of 2</p>
+                        <h2 class="mt-2 text-xl font-medium tracking-tight text-foreground sm:text-2xl">Someone who'll vouch for you.</h2>
                         <p class="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
-                            A guarantor agrees to support this application financially if you can't meet a payment.
-                            Choose someone employed and reachable.
+                            A guarantor agrees to support this application financially if you can't meet a payment. Choose someone employed and
+                            reachable.
                         </p>
                     </div>
 
                     <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
                         <div class="space-y-2">
-                            <label :for="`g${gi}-name`" class="block text-xs font-medium text-foreground">
-                                Full name
-                            </label>
+                            <label :for="`g${gi}-name`" class="block text-xs font-medium text-foreground"> Full name </label>
                             <input
                                 :id="`g${gi}-name`"
                                 v-model="g.name"
@@ -598,9 +546,7 @@ watch(
                             />
                         </div>
                         <div class="space-y-2">
-                            <label :for="`g${gi}-phone`" class="block text-xs font-medium text-foreground">
-                                Phone number
-                            </label>
+                            <label :for="`g${gi}-phone`" class="block text-xs font-medium text-foreground"> Phone number </label>
                             <input
                                 :id="`g${gi}-phone`"
                                 v-model="g.phone"
@@ -640,9 +586,7 @@ watch(
                     </div>
 
                     <div class="space-y-2">
-                        <label :for="`g${gi}-address`" class="block text-xs font-medium text-foreground">
-                            Residential address
-                        </label>
+                        <label :for="`g${gi}-address`" class="block text-xs font-medium text-foreground"> Residential address </label>
                         <textarea
                             :id="`g${gi}-address`"
                             v-model="g.address"
@@ -710,12 +654,7 @@ watch(
                                     <X class="size-4" />
                                 </button>
                             </div>
-                            <FileField
-                                v-model="e.file"
-                                label="File"
-                                :hint="hint"
-                                :accept="acceptedMimes.map((m) => '.' + m).join(',')"
-                            />
+                            <FileField v-model="e.file" label="File" :hint="hint" :accept="acceptedMimes.map((m) => '.' + m).join(',')" />
                         </div>
                         <button
                             type="button"
@@ -732,15 +671,16 @@ watch(
                             type="checkbox"
                             :checked="gi === 0 ? consentGuarantor1 : consentGuarantor2"
                             class="mt-0.5 size-4 shrink-0 rounded border-border accent-brand"
-                            @change="(e) => {
-                                const checked = (e.target as HTMLInputElement).checked;
-                                if (gi === 0) consentGuarantor1 = checked;
-                                else consentGuarantor2 = checked;
-                            }"
+                            @change="
+                                (e) => {
+                                    const checked = (e.target as HTMLInputElement).checked;
+                                    if (gi === 0) consentGuarantor1 = checked;
+                                    else consentGuarantor2 = checked;
+                                }
+                            "
                         />
                         <span class="leading-relaxed">
-                            I confirm Guarantor {{ gi + 1 }} has reviewed their information and agrees to vouch
-                            for this application.
+                            I confirm Guarantor {{ gi + 1 }} has reviewed their information and agrees to vouch for this application.
                         </span>
                     </label>
                 </section>
@@ -750,13 +690,11 @@ watch(
                 ============================================================ -->
                 <section v-show="step === 4" class="space-y-10">
                     <div>
-                        <h2 class="text-xl font-medium tracking-tight text-foreground sm:text-2xl">
-                            Review and submit
-                        </h2>
+                        <h2 class="text-xl font-medium tracking-tight text-foreground sm:text-2xl">Review and submit</h2>
                         <p class="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
                             A staff member will reach you within 24 hours on
-                            <span class="font-medium text-foreground tabular-nums">{{ lead.phone }}</span>.
-                            Make sure everything below is correct.
+                            <span class="font-medium tabular-nums text-foreground">{{ lead.phone }}</span
+                            >. Make sure everything below is correct.
                         </p>
                     </div>
 
@@ -770,7 +708,7 @@ watch(
                                 </div>
                                 <div>
                                     <dt class="text-xs text-muted-foreground">Phone</dt>
-                                    <dd class="font-medium text-foreground tabular-nums">{{ lead.phone }}</dd>
+                                    <dd class="font-medium tabular-nums text-foreground">{{ lead.phone }}</dd>
                                 </div>
                                 <div v-if="lead.email">
                                     <dt class="text-xs text-muted-foreground">Email</dt>
@@ -778,27 +716,21 @@ watch(
                                 </div>
                                 <div>
                                     <dt class="text-xs text-muted-foreground">Documents uploaded</dt>
-                                    <dd class="font-medium text-foreground tabular-nums">
+                                    <dd class="font-medium tabular-nums text-foreground">
                                         {{ documentKinds.applicant.length }} / {{ documentKinds.applicant.length }}
                                     </dd>
                                 </div>
                                 <div>
                                     <dt class="text-xs text-muted-foreground">Signature</dt>
-                                    <dd class="mt-1 font-signature text-2xl text-foreground">
+                                    <dd class="font-signature mt-1 text-2xl text-foreground">
                                         {{ form.signature_text || '—' }}
                                     </dd>
                                 </div>
                             </dl>
                         </article>
 
-                        <article
-                            v-for="(g, gi) in form.guarantors"
-                            :key="`r-g-${gi}`"
-                            class="rounded-2xl bg-muted/40 p-5 sm:p-6"
-                        >
-                            <h3 class="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                                Guarantor {{ gi + 1 }}
-                            </h3>
+                        <article v-for="(g, gi) in form.guarantors" :key="`r-g-${gi}`" class="rounded-2xl bg-muted/40 p-5 sm:p-6">
+                            <h3 class="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Guarantor {{ gi + 1 }}</h3>
                             <dl class="mt-3 space-y-2 text-sm">
                                 <div>
                                     <dt class="text-xs text-muted-foreground">Name</dt>
@@ -806,7 +738,7 @@ watch(
                                 </div>
                                 <div>
                                     <dt class="text-xs text-muted-foreground">Phone</dt>
-                                    <dd class="font-medium text-foreground tabular-nums">{{ g.phone }}</dd>
+                                    <dd class="font-medium tabular-nums text-foreground">{{ g.phone }}</dd>
                                 </div>
                                 <div v-if="g.relationship">
                                     <dt class="text-xs text-muted-foreground">Relationship</dt>
@@ -814,13 +746,13 @@ watch(
                                 </div>
                                 <div>
                                     <dt class="text-xs text-muted-foreground">Documents uploaded</dt>
-                                    <dd class="font-medium text-foreground tabular-nums">
+                                    <dd class="font-medium tabular-nums text-foreground">
                                         {{ documentKinds.guarantor.length }} / {{ documentKinds.guarantor.length }}
                                     </dd>
                                 </div>
                                 <div>
                                     <dt class="text-xs text-muted-foreground">Signature</dt>
-                                    <dd class="mt-1 font-signature text-2xl text-foreground">
+                                    <dd class="font-signature mt-1 text-2xl text-foreground">
                                         {{ g.signature_text }}
                                     </dd>
                                 </div>
@@ -829,11 +761,7 @@ watch(
                     </div>
 
                     <label class="flex items-start gap-3 rounded-2xl bg-muted/40 p-4 text-sm text-foreground">
-                        <input
-                            v-model="consentFinal"
-                            type="checkbox"
-                            class="mt-0.5 size-4 shrink-0 rounded border-border accent-brand"
-                        />
+                        <input v-model="consentFinal" type="checkbox" class="mt-0.5 size-4 shrink-0 rounded border-border accent-brand" />
                         <span class="leading-relaxed">
                             I confirm all information and uploads above are accurate. I understand
                             <span class="font-medium">{{ brandName }}</span>
@@ -844,8 +772,7 @@ watch(
                     <div class="flex items-start gap-3 rounded-2xl bg-brand/10 p-4 text-xs text-foreground sm:text-sm">
                         <ShieldCheck class="size-4 shrink-0 translate-y-0.5 text-brand" />
                         <span class="leading-relaxed">
-                            Your Work &amp; Pay package includes 1 year comprehensive insurance.
-                            Outright purchase comes with 1 year warranty.
+                            Your Work &amp; Pay package includes 1 year comprehensive insurance. Outright purchase comes with 1 year warranty.
                         </span>
                     </div>
                 </section>
@@ -863,18 +790,12 @@ watch(
                     </button>
 
                     <div class="flex items-center gap-3">
-                        <span class="text-xs tabular-nums text-muted-foreground">
-                            Step {{ step }} / {{ totalSteps }}
-                        </span>
+                        <span class="text-xs tabular-nums text-muted-foreground"> Step {{ step }} / {{ totalSteps }} </span>
                         <button
                             v-if="step < totalSteps"
                             type="button"
                             class="group inline-flex items-center gap-2 rounded-full bg-brand px-5 py-3 text-sm font-medium text-brand-foreground transition-transform hover:translate-y-[-1px] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
-                            :disabled="
-                                (step === 1 && !step1Valid) ||
-                                (step === 2 && !step2Valid) ||
-                                (step === 3 && !step3Valid)
-                            "
+                            :disabled="(step === 1 && !step1Valid) || (step === 2 && !step2Valid) || (step === 3 && !step3Valid)"
                             @click="next"
                         >
                             Continue

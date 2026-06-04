@@ -2,7 +2,12 @@
 import { useReducedMotion } from 'motion-v';
 import { computed, ref } from 'vue';
 
-interface Slice { value: string; label: string; count: number; color: string; }
+interface Slice {
+    value: string;
+    label: string;
+    count: number;
+    color: string;
+}
 
 interface Props {
     slices: Slice[];
@@ -50,19 +55,8 @@ const focused = computed(() => {
 <template>
     <div class="flex flex-wrap items-center justify-center gap-6">
         <div class="relative" :style="{ width: `${size}px`, height: `${size}px` }">
-            <svg
-                :viewBox="`0 0 ${size} ${size}`"
-                class="-rotate-90"
-                :style="{ width: `${size}px`, height: `${size}px` }"
-            >
-                <circle
-                    :cx="size / 2"
-                    :cy="size / 2"
-                    :r="radius"
-                    fill="none"
-                    stroke="hsl(var(--muted))"
-                    :stroke-width="thickness"
-                />
+            <svg :viewBox="`0 0 ${size} ${size}`" class="-rotate-90" :style="{ width: `${size}px`, height: `${size}px` }">
+                <circle :cx="size / 2" :cy="size / 2" :r="radius" fill="none" stroke="hsl(var(--muted))" :stroke-width="thickness" />
                 <circle
                     v-for="(seg, i) in segments"
                     :key="seg.value"
@@ -79,9 +73,7 @@ const focused = computed(() => {
                     :style="{
                         transition: 'opacity 0.2s, stroke-width 0.2s',
                         strokeWidth: hover === seg.value ? thickness + 4 : thickness,
-                        animation: reduced
-                            ? 'none'
-                            : `donut-grow 0.9s ${i * 0.08}s cubic-bezier(0.22, 1, 0.36, 1) both`,
+                        animation: reduced ? 'none' : `donut-grow 0.9s ${i * 0.08}s cubic-bezier(0.22, 1, 0.36, 1) both`,
                     }"
                     @mouseenter="hover = seg.value"
                     @mouseleave="hover = null"
@@ -119,6 +111,8 @@ const focused = computed(() => {
 
 <style scoped>
 @keyframes donut-grow {
-    from { stroke-dasharray: 0 1000; }
+    from {
+        stroke-dasharray: 0 1000;
+    }
 }
 </style>
