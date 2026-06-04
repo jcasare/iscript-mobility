@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700;800&family=Caveat:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=Caveat:wght@500;600;700&display=swap');
 @import url('https://api.fontshare.com/v2/css?f[]=jetbrains-mono@400,500&display=swap');
 
 @tailwind base;
@@ -143,6 +143,10 @@
     body {
         @apply bg-background text-foreground;
         font-family: var(--font-sans);
+        /* Onest at 400 reads thin on the warm canvas. 500 (medium) gives
+           body type a deliberate weight without being bold. Headings still
+           use their explicit Tailwind weights. */
+        font-weight: 500;
         font-feature-settings:
             'ss01' on,
             'cv01' on;
