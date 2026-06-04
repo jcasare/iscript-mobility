@@ -3,6 +3,7 @@ import AppContent from '@/components/AppContent.vue';
 import AppShell from '@/components/AppShell.vue';
 import AppSidebar from '@/components/AppSidebar.vue';
 import AppSidebarHeader from '@/components/AppSidebarHeader.vue';
+import BugReporterTrigger from '@/components/BugReporterTrigger.vue';
 import type { BreadcrumbItemType, SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
 import { ArrowLeft, ShieldAlert } from 'lucide-vue-next';
@@ -53,5 +54,6 @@ const currentName = computed(() => page.props.auth?.user?.name ?? 'this user');
             <AppSidebarHeader :breadcrumbs="breadcrumbs" />
             <slot />
         </AppContent>
+        <BugReporterTrigger />
     </AppShell>
 </template>

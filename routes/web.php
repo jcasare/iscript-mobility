@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BugReportController;
 use App\Http\Controllers\LeadController;
 use App\Http\Controllers\StaffController;
 use Illuminate\Support\Facades\Route;
@@ -64,6 +65,21 @@ Route::middleware(['auth', 'verified', 'role:super_admin|admin'])
 Route::middleware(['auth'])
     ->post('impersonate/leave', [StaffController::class, 'leaveImpersonation'])
     ->name('impersonate.leave');
+
+// ----- Bug reports ------------------------------------------------------
+Route::middleware(['auth', 'verified'])
+    ->post('bug-reports', [BugReportController::class, 'store'])
+    ->middleware('throttle:30,1')
+    ->name('bug-reports.store');
+
+Route::middleware(['auth', 'verified', 'role:super_admin|admin'])
+    ->group(function () {
+        Route::get('bug-reports', [BugReportController::class, 'index'])->name('bug-reports.index');
+        Route::post('bug-reports/{bugReport}/status', [BugReportController::class, 'updateStatus'])
+            ->name('bug-reports.status');
+        Route::get('bug-reports/{bugReport}/screenshot', [BugReportController::class, 'viewScreenshot'])
+            ->name('bug-reports.screenshot');
+    });
 
 require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';
