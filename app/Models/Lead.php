@@ -6,6 +6,7 @@ use App\Enums\LeadStatus;
 use App\Enums\LeadType;
 use App\Observers\LeadObserver;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -19,6 +20,9 @@ class Lead extends Model
 
     /** In-memory only; consumed by LeadObserver when status changes. */
     public ?string $statusChangeReason = null;
+
+    /** @var list<string> */
+    protected $appends = ['vehicle_label'];
 
     protected $fillable = [
         'name',
@@ -70,5 +74,24 @@ class Lead extends Model
     public function guarantors(): HasMany
     {
         return $this->hasMany(Guarantor::class);
+    }
+
+    /**
+     * Resolve the human-friendly inventory label from the stored
+     * vehicle_preference value (e.g. "changan_eado_ev460" -> "Changan Eado
+     * EV460"). Falls back to the raw value if no match is found so old or
+     * freetext leads still render something.
+     */
+    protected function vehicleLabel(): Attribute
+    {
+        return Attribute::get(function (): ?string {
+            if (empty($this->vehicle_preference)) {
+                return null;
+            }
+            $match = collect((array) config('inventory.vehicles', []))
+                ->firstWhere('value', $this->vehicle_preference);
+
+            return $match['label'] ?? $this->vehicle_preference;
+        });
     }
 }

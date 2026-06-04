@@ -5,7 +5,7 @@ import { relativeTime } from '@/lib/relativeTime';
 import type { BreadcrumbItemType } from '@/types';
 import type { Lead, LeadFilters, Option, Paginator } from '@/types/lead';
 import { Head, Link, router } from '@inertiajs/vue3';
-import { ChevronLeft, ChevronRight, Inbox, Plus, Search, X } from 'lucide-vue-next';
+import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, ChevronsUpDown, Inbox, Plus, Search, X } from 'lucide-vue-next';
 import { computed, reactive, watch } from 'vue';
 
 interface Props {
@@ -26,6 +26,8 @@ const local = reactive<LeadFilters>({
     status: props.filters.status ?? '',
     type: props.filters.type ?? '',
     q: props.filters.q ?? '',
+    sort: props.filters.sort ?? 'created_at',
+    direction: props.filters.direction ?? 'desc',
 });
 
 const hasActiveFilter = computed(
@@ -44,7 +46,24 @@ function reset() {
     local.status = '';
     local.type = '';
     local.q = '';
+    local.sort = 'created_at';
+    local.direction = 'desc';
     apply();
+}
+
+function setSort(column: string) {
+    if (local.sort === column) {
+        local.direction = local.direction === 'asc' ? 'desc' : 'asc';
+    } else {
+        local.sort = column;
+        local.direction = 'desc';
+    }
+    apply();
+}
+
+function isSortedBy(column: string): 'asc' | 'desc' | null {
+    if (local.sort !== column) return null;
+    return local.direction;
 }
 
 let searchTimer: ReturnType<typeof setTimeout> | null = null;
@@ -142,13 +161,79 @@ function pageNumberFromLabel(label: string): string {
                 <table class="min-w-full text-sm">
                     <thead>
                         <tr class="text-left text-[10px] uppercase tracking-wider text-muted-foreground">
-                            <th class="py-3 pl-4 pr-4 font-medium sm:pl-6 lg:pl-8">Name</th>
-                            <th class="px-4 py-3 font-medium">Phone</th>
-                            <th class="px-4 py-3 font-medium">Type</th>
-                            <th class="px-4 py-3 font-medium">Status</th>
-                            <th class="px-4 py-3 font-medium">Region</th>
+                            <th class="group py-3 pl-4 pr-4 font-medium sm:pl-6 lg:pl-8">
+                                <button
+                                    type="button"
+                                    class="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
+                                    @click="setSort('name')"
+                                >
+                                    Name
+                                    <ArrowUp v-if="isSortedBy('name') === 'asc'" class="size-3 text-foreground" />
+                                    <ArrowDown v-else-if="isSortedBy('name') === 'desc'" class="size-3 text-foreground" />
+                                    <ChevronsUpDown v-else class="size-3 opacity-0 transition-opacity group-hover:opacity-50" />
+                                </button>
+                            </th>
+                            <th class="group px-4 py-3 font-medium">
+                                <button
+                                    type="button"
+                                    class="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
+                                    @click="setSort('phone')"
+                                >
+                                    Phone
+                                    <ArrowUp v-if="isSortedBy('phone') === 'asc'" class="size-3 text-foreground" />
+                                    <ArrowDown v-else-if="isSortedBy('phone') === 'desc'" class="size-3 text-foreground" />
+                                    <ChevronsUpDown v-else class="size-3 opacity-0 transition-opacity group-hover:opacity-50" />
+                                </button>
+                            </th>
+                            <th class="group px-4 py-3 font-medium">
+                                <button
+                                    type="button"
+                                    class="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
+                                    @click="setSort('lead_type')"
+                                >
+                                    Type
+                                    <ArrowUp v-if="isSortedBy('lead_type') === 'asc'" class="size-3 text-foreground" />
+                                    <ArrowDown v-else-if="isSortedBy('lead_type') === 'desc'" class="size-3 text-foreground" />
+                                    <ChevronsUpDown v-else class="size-3 opacity-0 transition-opacity group-hover:opacity-50" />
+                                </button>
+                            </th>
+                            <th class="group px-4 py-3 font-medium">
+                                <button
+                                    type="button"
+                                    class="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
+                                    @click="setSort('status')"
+                                >
+                                    Status
+                                    <ArrowUp v-if="isSortedBy('status') === 'asc'" class="size-3 text-foreground" />
+                                    <ArrowDown v-else-if="isSortedBy('status') === 'desc'" class="size-3 text-foreground" />
+                                    <ChevronsUpDown v-else class="size-3 opacity-0 transition-opacity group-hover:opacity-50" />
+                                </button>
+                            </th>
+                            <th class="group px-4 py-3 font-medium">
+                                <button
+                                    type="button"
+                                    class="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
+                                    @click="setSort('region')"
+                                >
+                                    Region
+                                    <ArrowUp v-if="isSortedBy('region') === 'asc'" class="size-3 text-foreground" />
+                                    <ArrowDown v-else-if="isSortedBy('region') === 'desc'" class="size-3 text-foreground" />
+                                    <ChevronsUpDown v-else class="size-3 opacity-0 transition-opacity group-hover:opacity-50" />
+                                </button>
+                            </th>
                             <th class="px-4 py-3 font-medium">Assigned</th>
-                            <th class="px-4 py-3 pr-4 font-medium sm:pr-6 lg:pr-8">Created</th>
+                            <th class="group px-4 py-3 pr-4 font-medium sm:pr-6 lg:pr-8">
+                                <button
+                                    type="button"
+                                    class="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
+                                    @click="setSort('created_at')"
+                                >
+                                    Created
+                                    <ArrowUp v-if="isSortedBy('created_at') === 'asc'" class="size-3 text-foreground" />
+                                    <ArrowDown v-else-if="isSortedBy('created_at') === 'desc'" class="size-3 text-foreground" />
+                                    <ChevronsUpDown v-else class="size-3 opacity-0 transition-opacity group-hover:opacity-50" />
+                                </button>
+                            </th>
                         </tr>
                     </thead>
                     <tbody>

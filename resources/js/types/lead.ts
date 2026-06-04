@@ -36,7 +36,10 @@ export interface Lead {
     monthly_income_minor: number | null;
     monthly_income_currency: string | null;
     vehicle_preference: string | null;
+    vehicle_label: string | null;
     notes: string | null;
+    signature_text: string | null;
+    signed_at: string | null;
     assigned_to_user_id: number | null;
     assigned_to?: LeadAssignee | null;
     status_changes?: LeadStatusChange[];
@@ -72,4 +75,6 @@ export interface LeadFilters {
     status: string;
     type: string;
     q: string;
+    sort: string;
+    direction: 'asc' | 'desc';
 }

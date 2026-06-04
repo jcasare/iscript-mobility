@@ -166,25 +166,40 @@
         font-feature-settings: 'tnum';
     }
 
-    /* Pulse for live/converted status dots. Uses --pulse-color custom property
-       so each status can drive its own ring without a separate keyframe. */
-    @keyframes status-pulse {
+    /* Expanding ring emanating outward from a colored dot. Two flavours so
+       new leads (calls for attention) and converted leads (celebration) feel
+       distinct. The ring uses --ping-color custom property so each status
+       drives its own colour without a per-status keyframe. */
+    @keyframes status-ping {
         0% {
-            box-shadow: 0 0 0 0 var(--pulse-color, transparent);
-            opacity: 1;
+            transform: scale(0.9);
+            opacity: 0.65;
         }
-        70% {
-            box-shadow: 0 0 0 7px var(--pulse-color-soft, transparent);
-            opacity: 0.85;
-        }
+        80%,
         100% {
-            box-shadow: 0 0 0 0 var(--pulse-color, transparent);
-            opacity: 1;
+            transform: scale(2.4);
+            opacity: 0;
         }
     }
 
-    .status-dot-pulse {
-        animation: status-pulse 2s ease-out infinite;
+    @keyframes status-ping-strong {
+        0% {
+            transform: scale(1);
+            opacity: 0.8;
+        }
+        70%,
+        100% {
+            transform: scale(3);
+            opacity: 0;
+        }
+    }
+
+    .status-ping {
+        animation: status-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+
+    .status-ping-strong {
+        animation: status-ping-strong 1.4s cubic-bezier(0, 0, 0.2, 1) infinite;
     }
 
     /* Focus ring: uses brand accent at every meaningful focus moment. */

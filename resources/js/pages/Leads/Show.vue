@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 import type { BreadcrumbItemType } from '@/types';
 import type { Lead, LeadStatus, Option } from '@/types/lead';
 import { Head, useForm } from '@inertiajs/vue3';
-import { FileText, Mail, MapPin, Phone, ShieldCheck, User } from 'lucide-vue-next';
+import { Download, FileText, Mail, MapPin, Phone, ShieldCheck, User } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 interface LeadDocument {
@@ -118,6 +118,17 @@ const incomeDisplay = computed(() =>
 );
 
 const showStatusChanges = computed(() => props.lead.status_changes ?? []);
+
+const allStatuses: LeadStatus[] = ['new', 'contacted', 'interview', 'qualified', 'converted', 'rejected'];
+
+const statusOrderLabel: Record<LeadStatus, string> = {
+    new: 'New',
+    contacted: 'Contacted',
+    interview: 'Interview',
+    qualified: 'Qualified',
+    converted: 'Converted',
+    rejected: 'Rejected',
+};
 </script>
 
 <template>
@@ -202,7 +213,7 @@ const showStatusChanges = computed(() => props.lead.status_changes ?? []);
                             </div>
                             <div v-if="lead.vehicle_preference">
                                 <dt class="text-xs text-muted-foreground">Vehicle of interest</dt>
-                                <dd class="mt-1 font-medium text-foreground">{{ lead.vehicle_preference }}</dd>
+                                <dd class="mt-1 font-medium text-foreground">{{ lead.vehicle_label ?? lead.vehicle_preference }}</dd>
                             </div>
                             <div v-if="lead.source">
                                 <dt class="text-xs text-muted-foreground">Source</dt>
@@ -237,22 +248,26 @@ const showStatusChanges = computed(() => props.lead.status_changes ?? []);
                             Documents
                         </h2>
                         <ul class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                            <li
-                                v-for="d in lead.documents"
-                                :key="d.id"
-                                class="flex items-start gap-3 rounded-2xl bg-background/60 p-4"
-                            >
-                                <div class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted/60 text-muted-foreground">
-                                    <FileText class="size-4" />
-                                </div>
-                                <div class="min-w-0 flex-1">
-                                    <p class="truncate text-sm font-medium text-foreground">
-                                        {{ docTitle(d) }}
-                                    </p>
-                                    <p class="mt-0.5 truncate text-xs text-muted-foreground">
-                                        {{ d.original_filename ?? d.mime ?? '' }} · {{ fileSizeKb(d.size_bytes) }}
-                                    </p>
-                                </div>
+                            <li v-for="d in lead.documents" :key="d.id">
+                                <a
+                                    :href="route('lead-documents.download', d.id)"
+                                    target="_blank"
+                                    rel="noopener"
+                                    class="group flex items-start gap-3 rounded-2xl bg-background/60 p-4 transition-colors hover:bg-background"
+                                >
+                                    <div class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted/60 text-muted-foreground group-hover:bg-brand/10 group-hover:text-brand">
+                                        <FileText class="size-4" />
+                                    </div>
+                                    <div class="min-w-0 flex-1">
+                                        <p class="truncate text-sm font-medium text-foreground">
+                                            {{ docTitle(d) }}
+                                        </p>
+                                        <p class="mt-0.5 truncate text-xs text-muted-foreground">
+                                            {{ d.original_filename ?? d.mime ?? '' }} · {{ fileSizeKb(d.size_bytes) }}
+                                        </p>
+                                    </div>
+                                    <Download class="size-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+                                </a>
                             </li>
                         </ul>
                     </article>
@@ -312,22 +327,26 @@ const showStatusChanges = computed(() => props.lead.status_changes ?? []);
                         <div v-if="g.documents.length" class="mt-5">
                             <p class="text-xs text-muted-foreground">Documents</p>
                             <ul class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                                <li
-                                    v-for="d in g.documents"
-                                    :key="d.id"
-                                    class="flex items-start gap-3 rounded-2xl bg-background/60 p-4"
-                                >
-                                    <div class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted/60 text-muted-foreground">
-                                        <FileText class="size-4" />
-                                    </div>
-                                    <div class="min-w-0 flex-1">
-                                        <p class="truncate text-sm font-medium text-foreground">
-                                            {{ docTitle(d) }}
-                                        </p>
-                                        <p class="mt-0.5 truncate text-xs text-muted-foreground">
-                                            {{ d.original_filename ?? d.mime ?? '' }} · {{ fileSizeKb(d.size_bytes) }}
-                                        </p>
-                                    </div>
+                                <li v-for="d in g.documents" :key="d.id">
+                                    <a
+                                        :href="route('guarantor-documents.download', d.id)"
+                                        target="_blank"
+                                        rel="noopener"
+                                        class="group flex items-start gap-3 rounded-2xl bg-background/60 p-4 transition-colors hover:bg-background"
+                                    >
+                                        <div class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted/60 text-muted-foreground group-hover:bg-brand/10 group-hover:text-brand">
+                                            <FileText class="size-4" />
+                                        </div>
+                                        <div class="min-w-0 flex-1">
+                                            <p class="truncate text-sm font-medium text-foreground">
+                                                {{ docTitle(d) }}
+                                            </p>
+                                            <p class="mt-0.5 truncate text-xs text-muted-foreground">
+                                                {{ d.original_filename ?? d.mime ?? '' }} · {{ fileSizeKb(d.size_bytes) }}
+                                            </p>
+                                        </div>
+                                        <Download class="size-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+                                    </a>
                                 </li>
                             </ul>
                         </div>
@@ -337,55 +356,69 @@ const showStatusChanges = computed(() => props.lead.status_changes ?? []);
                 <!-- Status / actions column -->
                 <aside class="space-y-6 lg:col-span-4">
                     <article class="rounded-3xl bg-muted/30 p-6">
-                        <h2 class="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                            Update status
-                        </h2>
-                        <div class="mt-4 flex items-center gap-3">
-                            <span class="text-xs text-muted-foreground">Current</span>
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+                                Pipeline
+                            </h2>
+                            <span v-if="isTerminal" class="text-[10px] uppercase tracking-wider text-muted-foreground">
+                                Terminal
+                            </span>
+                        </div>
+
+                        <p class="mt-3 text-xs text-muted-foreground">Current</p>
+                        <div class="mt-1.5">
                             <StatusPill :status="lead.status" />
                         </div>
 
-                        <div v-if="isTerminal" class="mt-5 text-sm leading-relaxed text-muted-foreground">
-                            This lead is in a terminal state. No further transitions allowed.
+                        <p class="mt-6 text-xs text-muted-foreground">Move to</p>
+                        <div class="mt-3 flex flex-wrap gap-1.5">
+                            <button
+                                v-for="s in allStatuses"
+                                :key="s"
+                                type="button"
+                                :disabled="s === lead.status"
+                                :class="
+                                    cn(
+                                        'group inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium transition-all',
+                                        s === lead.status
+                                            ? 'bg-foreground/5 text-muted-foreground cursor-default opacity-60'
+                                            : selectedTransition === s
+                                              ? statusVisual(s).pill + ' ring-2 ring-offset-2 ring-offset-muted/30'
+                                              : statusVisual(s).pill + ' hover:translate-y-[-1px]',
+                                    )
+                                "
+                                @click="s !== lead.status && selectTransition(s)"
+                            >
+                                <span
+                                    :class="['inline-block size-1.5 rounded-full', statusVisual(s).dot]"
+                                    aria-hidden="true"
+                                />
+                                {{ statusOrderLabel[s] }}
+                            </button>
                         </div>
 
-                        <div v-else-if="selectedTransition === null" class="mt-5 space-y-2">
-                            <p class="text-xs text-muted-foreground">Move to</p>
-                            <div class="flex flex-wrap gap-2">
-                                <button
-                                    v-for="t in nextAllowed"
-                                    :key="t.value"
-                                    type="button"
-                                    :class="
-                                        cn(
-                                            'inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium transition-colors',
-                                            statusVisual(t.value).pill,
-                                            'hover:translate-y-[-1px] transition-transform',
-                                        )
-                                    "
-                                    @click="selectTransition(t.value)"
-                                >
-                                    {{ t.label }}
-                                </button>
-                            </div>
-                        </div>
-
-                        <form v-else class="mt-5 space-y-4" @submit.prevent="submitTransition">
+                        <form
+                            v-if="selectedTransition !== null"
+                            class="mt-6 space-y-4 border-t border-border/40 pt-5"
+                            @submit.prevent="submitTransition"
+                        >
                             <div>
-                                <p class="text-xs text-muted-foreground">Moving to</p>
-                                <div class="mt-2">
-                                    <StatusPill :status="selectedTransition" />
+                                <p class="text-xs text-muted-foreground">Confirm change</p>
+                                <div class="mt-2 flex items-center gap-2 text-sm">
+                                    <StatusPill :status="lead.status" size="sm" />
+                                    <span class="text-muted-foreground">→</span>
+                                    <StatusPill :status="selectedTransition" size="sm" />
                                 </div>
                             </div>
                             <div class="space-y-2">
                                 <label for="reason" class="block text-xs font-medium text-foreground">
-                                    Reason <span class="text-muted-foreground/70">(optional)</span>
+                                    Reason <span class="text-muted-foreground/70">(optional, but recommended)</span>
                                 </label>
                                 <textarea
                                     id="reason"
                                     v-model="transitionForm.reason"
                                     rows="3"
-                                    placeholder="Why this transition?"
+                                    placeholder="A note for the audit log."
                                     class="block w-full resize-none rounded-xl bg-background/70 px-4 py-2.5 text-sm leading-relaxed text-foreground placeholder:text-muted-foreground/60 focus:bg-background"
                                 />
                                 <p v-if="transitionForm.errors.reason" class="text-xs text-destructive">
@@ -408,7 +441,7 @@ const showStatusChanges = computed(() => props.lead.status_changes ?? []);
                                     :disabled="transitionForm.processing"
                                     class="inline-flex items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-xs font-medium text-brand-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
                                 >
-                                    {{ transitionForm.processing ? 'Saving…' : 'Confirm' }}
+                                    {{ transitionForm.processing ? 'Saving...' : 'Confirm change' }}
                                 </button>
                             </div>
                         </form>

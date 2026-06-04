@@ -33,9 +33,9 @@ export const STATUS_VISUALS: Record<LeadStatus, StatusVisual> = {
         label: 'Qualified',
     },
     rejected: {
-        dot: 'bg-status-rejected',
-        text: 'text-status-rejected',
-        pill: 'bg-status-rejected/12 text-status-rejected ring-1 ring-status-rejected/22',
+        dot: 'bg-muted-foreground/60',
+        text: 'text-muted-foreground',
+        pill: 'bg-muted/50 text-muted-foreground ring-1 ring-border/60',
         label: 'Rejected',
     },
     converted: {

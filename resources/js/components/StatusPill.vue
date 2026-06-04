@@ -19,30 +19,57 @@ const props = withDefaults(defineProps<Props>(), {
 const visual = computed(() => statusVisual(props.status));
 const text = computed(() => props.label ?? visual.value.label);
 
-const isLive = computed(() => props.status === 'converted');
+const isMuted = computed(() => props.status === 'rejected');
+const isNew = computed(() => props.status === 'new');
+const isConverted = computed(() => props.status === 'converted');
+const hasPulse = computed(() => isNew.value || isConverted.value);
+
+const pulseClass = computed(() =>
+    isConverted.value ? 'status-ping-strong' : isNew.value ? 'status-ping' : '',
+);
 
 const dotSize = computed(() => (props.size === 'sm' ? 'size-1.5' : 'size-2'));
 
 const dotStyle = computed(() => {
+    if (isMuted.value) {
+        return {
+            backgroundColor: 'hsl(var(--muted-foreground) / 0.6)',
+        };
+    }
     const c = `hsl(var(--status-${props.status}))`;
-    const cGlow = `hsl(var(--status-${props.status}) / 0.7)`;
-    const cRing = `hsl(var(--status-${props.status}) / 0.18)`;
+    const cGlow = `hsl(var(--status-${props.status}) / 0.65)`;
+    const cRing = `hsl(var(--status-${props.status}) / 0.22)`;
     return {
         backgroundColor: c,
-        boxShadow: `0 0 6px ${cGlow}, 0 0 0 3px ${cRing}`,
-        '--pulse-color': `hsl(var(--status-${props.status}) / 0.55)`,
-        '--pulse-color-soft': `hsl(var(--status-${props.status}) / 0)`,
-    } as Record<string, string>;
+        boxShadow: `0 0 8px ${cGlow}, 0 0 0 3px ${cRing}`,
+    };
 });
+
+const pingStyle = computed(() => ({
+    backgroundColor: `hsl(var(--status-${props.status}))`,
+}));
 </script>
 
 <template>
     <span
         v-if="dotOnly"
-        :class="['relative inline-block rounded-full', dotSize, isLive ? 'status-dot-pulse' : '']"
-        :style="dotStyle"
+        class="relative inline-flex"
+        :class="dotSize"
         :aria-label="text"
-    />
+    >
+        <span
+            v-if="hasPulse"
+            class="absolute inset-0 rounded-full"
+            :class="pulseClass"
+            :style="pingStyle"
+            aria-hidden="true"
+        />
+        <span
+            class="relative inline-block rounded-full"
+            :class="dotSize"
+            :style="dotStyle"
+        />
+    </span>
     <span
         v-else
         :class="
@@ -53,15 +80,19 @@ const dotStyle = computed(() => {
             )
         "
     >
-        <span
-            :class="[
-                'relative inline-block rounded-full',
-                dotSize,
-                isLive ? 'status-dot-pulse' : '',
-            ]"
-            :style="dotStyle"
-            aria-hidden="true"
-        />
+        <span class="relative inline-flex" :class="dotSize" aria-hidden="true">
+            <span
+                v-if="hasPulse"
+                class="absolute inset-0 rounded-full"
+                :class="pulseClass"
+                :style="pingStyle"
+            />
+            <span
+                class="relative inline-block rounded-full"
+                :class="dotSize"
+                :style="dotStyle"
+            />
+        </span>
         {{ text }}
     </span>
 </template>

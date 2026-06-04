@@ -9,14 +9,18 @@ use App\Http\Requests\CompleteLeadKycRequest;
 use App\Http\Requests\StoreInternalLeadRequest;
 use App\Http\Requests\StoreLeadRequest;
 use App\Http\Requests\UpdateLeadStatusRequest;
+use App\Models\GuarantorDocument;
 use App\Models\Lead;
+use App\Models\LeadDocument;
 use App\Models\User;
 use App\Services\LeadIntakeService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class LeadController extends Controller
 {
@@ -168,6 +172,13 @@ class LeadController extends Controller
         $type = $request->string('type')->toString();
         $search = $request->string('q')->toString();
 
+        $allowedSorts = ['id', 'name', 'phone', 'lead_type', 'status', 'region', 'created_at'];
+        $sort = $request->string('sort')->toString();
+        if (! in_array($sort, $allowedSorts, true)) {
+            $sort = 'created_at';
+        }
+        $direction = strtolower($request->string('direction')->toString()) === 'asc' ? 'asc' : 'desc';
+
         $leads = Lead::query()
             ->when($status !== '', fn ($q) => $q->where('status', $status))
             ->when($type !== '', fn ($q) => $q->where('lead_type', $type))
@@ -177,7 +188,7 @@ class LeadController extends Controller
                     ->orWhere('phone', 'ilike', "%{$search}%");
             }))
             ->with('assignedTo:id,name')
-            ->latest('id')
+            ->orderBy($sort, $direction)
             ->paginate(20)
             ->withQueryString();
 
@@ -187,10 +198,28 @@ class LeadController extends Controller
                 'status' => $status,
                 'type' => $type,
                 'q' => $search,
+                'sort' => $sort,
+                'direction' => $direction,
             ],
             'statuses' => $this->statusOptions(),
             'types' => $this->leadTypeOptions(),
         ]);
+    }
+
+    public function downloadLeadDocument(LeadDocument $document): StreamedResponse
+    {
+        return Storage::disk($document->disk)->download(
+            $document->path,
+            $document->original_filename ?: basename($document->path),
+        );
+    }
+
+    public function downloadGuarantorDocument(GuarantorDocument $document): StreamedResponse
+    {
+        return Storage::disk($document->disk)->download(
+            $document->path,
+            $document->original_filename ?: basename($document->path),
+        );
     }
 
     public function create(): Response
