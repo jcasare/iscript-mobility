@@ -32,12 +32,12 @@ function toggleTheme() {
                     >
                         Staff login
                     </Link>
-                    <a
-                        href="#apply"
+                    <Link
+                        :href="route('get-started')"
                         class="inline-flex items-center gap-1.5 rounded-full bg-foreground px-3 py-1.5 text-xs font-medium tracking-wide text-background transition-opacity hover:opacity-90 sm:px-3.5"
                     >
                         Get started
-                    </a>
+                    </Link>
                     <button
                         type="button"
                         class="ml-1 inline-flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"

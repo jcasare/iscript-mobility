@@ -13,19 +13,19 @@ Route::get('dashboard', function () {
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 // ----- Public lead intake -------------------------------------------------
-Route::get('apply', [LeadController::class, 'apply'])->name('apply');
-Route::post('apply', [LeadController::class, 'submitApplication'])
+Route::get('get-started', [LeadController::class, 'apply'])->name('get-started');
+Route::post('get-started', [LeadController::class, 'submitApplication'])
     ->middleware('throttle:6,1')
-    ->name('apply.store');
-Route::get('apply/thanks', [LeadController::class, 'applyThanks'])->name('apply.thanks');
+    ->name('get-started.store');
+Route::get('get-started/thanks', [LeadController::class, 'applyThanks'])->name('get-started.thanks');
 
 // Work & Pay KYC continuation (signed URLs, valid 7 days).
-Route::get('apply/{lead}/continue', [LeadController::class, 'continueApplication'])
+Route::get('get-started/{lead}/continue', [LeadController::class, 'continueApplication'])
     ->middleware('signed')
-    ->name('apply.continue');
-Route::post('apply/{lead}/complete', [LeadController::class, 'completeApplication'])
+    ->name('get-started.continue');
+Route::post('get-started/{lead}/complete', [LeadController::class, 'completeApplication'])
     ->middleware(['signed', 'throttle:6,1'])
-    ->name('apply.complete');
+    ->name('get-started.complete');
 
 // ----- Internal lead management ------------------------------------------
 Route::middleware(['auth', 'verified', 'role:super_admin|admin|manager|agent'])
