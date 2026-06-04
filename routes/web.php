@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\BugReportController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LeadController;
 use App\Http\Controllers\StaffController;
 use Illuminate\Support\Facades\Route;
@@ -10,9 +11,10 @@ Route::get('/', function () {
     return Inertia::render('Landing');
 })->name('home');
 
-Route::get('dashboard', function () {
-    return Inertia::render('Dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('dashboard', DashboardController::class)->name('dashboard');
+    Route::get('dashboard/data', [DashboardController::class, 'data'])->name('dashboard.data');
+});
 
 // ----- Public lead intake -------------------------------------------------
 Route::get('get-started', [LeadController::class, 'apply'])->name('get-started');

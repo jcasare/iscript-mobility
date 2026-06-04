@@ -11,6 +11,10 @@ use Lab404\Impersonate\Models\Impersonate;
 use Spatie\Permission\Traits\HasRoles;
 
 /**
+ * @property int $id
+ * @property string $name
+ * @property string $email
+ *
  * @method static \Illuminate\Database\Eloquent\Builder<static> role(string|array $roles, ?string $guard = null, bool $without = false)
  * @method static \Illuminate\Database\Eloquent\Builder<static> permission(string|array $permissions, bool $without = false)
  */
