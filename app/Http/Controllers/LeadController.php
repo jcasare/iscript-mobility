@@ -46,21 +46,21 @@ class LeadController extends Controller
 
         if ($lead->lead_type === LeadType::WorkAndPay) {
             return redirect()->to(
-                URL::temporarySignedRoute('apply.continue', now()->addDays(7), ['lead' => $lead->id]),
+                URL::temporarySignedRoute('get-started.continue', now()->addDays(7), ['lead' => $lead->id]),
             );
         }
 
-        return redirect()->route('apply.thanks', ['type' => $lead->lead_type->value]);
+        return redirect()->route('get-started.thanks', ['type' => $lead->lead_type->value]);
     }
 
     public function continueApplication(Lead $lead): Response|RedirectResponse
     {
         if ($lead->lead_type !== LeadType::WorkAndPay) {
-            return redirect()->route('apply.thanks');
+            return redirect()->route('get-started.thanks');
         }
 
         if ($lead->signed_at !== null) {
-            return redirect()->route('apply.thanks');
+            return redirect()->route('get-started.thanks');
         }
 
         return Inertia::render('ApplyContinue', [
@@ -73,7 +73,7 @@ class LeadController extends Controller
                 'vehicle_preference' => $lead->vehicle_preference,
             ],
             'completeUrl' => URL::temporarySignedRoute(
-                'apply.complete',
+                'get-started.complete',
                 now()->addDays(7),
                 ['lead' => $lead->id],
             ),
@@ -93,11 +93,11 @@ class LeadController extends Controller
     public function completeApplication(CompleteLeadKycRequest $request, Lead $lead, LeadIntakeService $intake): RedirectResponse
     {
         if ($lead->lead_type !== LeadType::WorkAndPay) {
-            return redirect()->route('apply.thanks');
+            return redirect()->route('get-started.thanks');
         }
 
         if ($lead->signed_at !== null) {
-            return redirect()->route('apply.thanks');
+            return redirect()->route('get-started.thanks');
         }
 
         $data = $request->validated();
@@ -144,7 +144,7 @@ class LeadController extends Controller
 
         $intake->attachKyc($lead, $data, $documents, $extras, $guarantors);
 
-        return redirect()->route('apply.thanks', ['type' => LeadType::WorkAndPay->value]);
+        return redirect()->route('get-started.thanks', ['type' => LeadType::WorkAndPay->value]);
     }
 
     public function applyThanks(Request $request): Response|RedirectResponse
@@ -153,7 +153,7 @@ class LeadController extends Controller
         $valid = array_map(fn (LeadType $t) => $t->value, LeadType::cases());
 
         if (! is_string($leadType) || ! in_array($leadType, $valid, true)) {
-            return redirect()->route('apply');
+            return redirect()->route('get-started');
         }
 
         return Inertia::render('ApplyThanks', [
