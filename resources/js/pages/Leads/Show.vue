@@ -113,6 +113,10 @@ function fileSizeKb(bytes: number | null | undefined): string {
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+function isImage(d: LeadDocument): boolean {
+    return !!d.mime && d.mime.startsWith('image/');
+}
+
 const incomeDisplay = computed(() =>
     formatMoney(props.lead.monthly_income_minor, props.lead.monthly_income_currency ?? 'GHS'),
 );
@@ -250,23 +254,46 @@ const statusOrderLabel: Record<LeadStatus, string> = {
                         <ul class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <li v-for="d in lead.documents" :key="d.id">
                                 <a
-                                    :href="route('lead-documents.download', d.id)"
+                                    :href="route('lead-documents.view', d.id)"
                                     target="_blank"
                                     rel="noopener"
-                                    class="group flex items-start gap-3 rounded-2xl bg-background/60 p-4 transition-colors hover:bg-background"
+                                    class="group block overflow-hidden rounded-2xl bg-background/60 transition-colors hover:bg-background"
                                 >
-                                    <div class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted/60 text-muted-foreground group-hover:bg-brand/10 group-hover:text-brand">
-                                        <FileText class="size-4" />
+                                    <div
+                                        v-if="isImage(d)"
+                                        class="relative aspect-[4/3] overflow-hidden bg-muted/40"
+                                    >
+                                        <img
+                                            :src="route('lead-documents.view', d.id)"
+                                            :alt="docTitle(d)"
+                                            class="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                                            loading="lazy"
+                                        />
                                     </div>
-                                    <div class="min-w-0 flex-1">
-                                        <p class="truncate text-sm font-medium text-foreground">
-                                            {{ docTitle(d) }}
-                                        </p>
-                                        <p class="mt-0.5 truncate text-xs text-muted-foreground">
-                                            {{ d.original_filename ?? d.mime ?? '' }} · {{ fileSizeKb(d.size_bytes) }}
-                                        </p>
+                                    <div
+                                        v-else
+                                        class="flex aspect-[4/3] items-center justify-center bg-muted/40 text-muted-foreground"
+                                    >
+                                        <FileText class="size-8" />
                                     </div>
-                                    <Download class="size-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+                                    <div class="flex items-start gap-3 p-4">
+                                        <div class="min-w-0 flex-1">
+                                            <p class="truncate text-sm font-medium text-foreground">
+                                                {{ docTitle(d) }}
+                                            </p>
+                                            <p class="mt-0.5 truncate text-xs text-muted-foreground">
+                                                {{ d.original_filename ?? d.mime ?? '' }} · {{ fileSizeKb(d.size_bytes) }}
+                                            </p>
+                                        </div>
+                                        <a
+                                            :href="route('lead-documents.download', d.id)"
+                                            class="inline-flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                                            :aria-label="`Download ${docTitle(d)}`"
+                                            @click.stop
+                                        >
+                                            <Download class="size-4" />
+                                        </a>
+                                    </div>
                                 </a>
                             </li>
                         </ul>
@@ -329,23 +356,46 @@ const statusOrderLabel: Record<LeadStatus, string> = {
                             <ul class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                                 <li v-for="d in g.documents" :key="d.id">
                                     <a
-                                        :href="route('guarantor-documents.download', d.id)"
+                                        :href="route('guarantor-documents.view', d.id)"
                                         target="_blank"
                                         rel="noopener"
-                                        class="group flex items-start gap-3 rounded-2xl bg-background/60 p-4 transition-colors hover:bg-background"
+                                        class="group block overflow-hidden rounded-2xl bg-background/60 transition-colors hover:bg-background"
                                     >
-                                        <div class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted/60 text-muted-foreground group-hover:bg-brand/10 group-hover:text-brand">
-                                            <FileText class="size-4" />
+                                        <div
+                                            v-if="isImage(d)"
+                                            class="relative aspect-[4/3] overflow-hidden bg-muted/40"
+                                        >
+                                            <img
+                                                :src="route('guarantor-documents.view', d.id)"
+                                                :alt="docTitle(d)"
+                                                class="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                                                loading="lazy"
+                                            />
                                         </div>
-                                        <div class="min-w-0 flex-1">
-                                            <p class="truncate text-sm font-medium text-foreground">
-                                                {{ docTitle(d) }}
-                                            </p>
-                                            <p class="mt-0.5 truncate text-xs text-muted-foreground">
-                                                {{ d.original_filename ?? d.mime ?? '' }} · {{ fileSizeKb(d.size_bytes) }}
-                                            </p>
+                                        <div
+                                            v-else
+                                            class="flex aspect-[4/3] items-center justify-center bg-muted/40 text-muted-foreground"
+                                        >
+                                            <FileText class="size-8" />
                                         </div>
-                                        <Download class="size-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+                                        <div class="flex items-start gap-3 p-4">
+                                            <div class="min-w-0 flex-1">
+                                                <p class="truncate text-sm font-medium text-foreground">
+                                                    {{ docTitle(d) }}
+                                                </p>
+                                                <p class="mt-0.5 truncate text-xs text-muted-foreground">
+                                                    {{ d.original_filename ?? d.mime ?? '' }} · {{ fileSizeKb(d.size_bytes) }}
+                                                </p>
+                                            </div>
+                                            <a
+                                                :href="route('guarantor-documents.download', d.id)"
+                                                class="inline-flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                                                :aria-label="`Download ${docTitle(d)}`"
+                                                @click.stop
+                                            >
+                                                <Download class="size-4" />
+                                            </a>
+                                        </div>
                                     </a>
                                 </li>
                             </ul>

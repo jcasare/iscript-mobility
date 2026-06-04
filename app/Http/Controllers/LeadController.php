@@ -214,11 +214,29 @@ class LeadController extends Controller
         );
     }
 
+    public function viewLeadDocument(LeadDocument $document): StreamedResponse
+    {
+        return Storage::disk($document->disk)->response(
+            $document->path,
+            $document->original_filename ?: basename($document->path),
+            ['Content-Type' => $document->mime ?: 'application/octet-stream'],
+        );
+    }
+
     public function downloadGuarantorDocument(GuarantorDocument $document): StreamedResponse
     {
         return Storage::disk($document->disk)->download(
             $document->path,
             $document->original_filename ?: basename($document->path),
+        );
+    }
+
+    public function viewGuarantorDocument(GuarantorDocument $document): StreamedResponse
+    {
+        return Storage::disk($document->disk)->response(
+            $document->path,
+            $document->original_filename ?: basename($document->path),
+            ['Content-Type' => $document->mime ?: 'application/octet-stream'],
         );
     }
 

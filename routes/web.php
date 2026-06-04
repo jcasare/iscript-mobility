@@ -37,8 +37,12 @@ Route::middleware(['auth', 'verified', 'role:super_admin|admin|manager|agent'])
         Route::post('leads/{lead}/status', [LeadController::class, 'updateStatus'])
             ->name('leads.status');
 
+        Route::get('lead-documents/{document}/view', [LeadController::class, 'viewLeadDocument'])
+            ->name('lead-documents.view');
         Route::get('lead-documents/{document}/download', [LeadController::class, 'downloadLeadDocument'])
             ->name('lead-documents.download');
+        Route::get('guarantor-documents/{document}/view', [LeadController::class, 'viewGuarantorDocument'])
+            ->name('guarantor-documents.view');
         Route::get('guarantor-documents/{document}/download', [LeadController::class, 'downloadGuarantorDocument'])
             ->name('guarantor-documents.download');
     });
