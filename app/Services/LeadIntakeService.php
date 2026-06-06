@@ -58,7 +58,7 @@ class LeadIntakeService
     /**
      * Attach KYC artefacts to an existing lead. Also captures optional applicant occupation/income.
      *
-     * @param  array{ signature_text: string, occupation?: ?string, monthly_income_minor?: ?int }  $payload
+     * @param  array{ signature_text: string, occupation?: ?string, monthly_income_minor?: ?int, downpayment_minor?: ?int, emergency_contact_name?: ?string, emergency_contact_phone?: ?string }  $payload
      * @param  array<string, UploadedFile|null>  $documents
      * @param  array<int, array{ label: string, file: UploadedFile|null }>  $extras
      * @param  array<int, array{

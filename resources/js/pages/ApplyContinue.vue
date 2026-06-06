@@ -91,7 +91,7 @@ const form = useForm({
 });
 
 const downpaymentMajorNumeric = computed(() => {
-    const raw = form.downpayment_major.trim();
+    const raw = String(form.downpayment_major ?? '').trim();
     if (raw === '') return null;
     const n = Number(raw);
     return Number.isNaN(n) ? null : n;
