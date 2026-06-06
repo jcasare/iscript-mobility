@@ -104,6 +104,18 @@ jobs:
       - name: Larastan (static analysis)
         run: ./vendor/bin/phpstan analyse --no-progress --memory-limit=512M
 
+      - name: Setup Node (for Vite manifest)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install npm dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build assets (Pest needs the Vite manifest)
+        run: npm run build
+
       - name: Pest (feature + unit tests)
         run: ./vendor/bin/pest --colors=always --no-coverage
 
