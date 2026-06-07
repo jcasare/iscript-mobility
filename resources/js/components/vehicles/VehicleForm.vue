@@ -1,4 +1,8 @@
 <script setup lang="ts">
+// The `form` prop is Inertia's useForm() reactive object. We intentionally
+// mutate it from the child (it's the supported pattern for shared form
+// state) and disable the strict prop-mutation rule for this file.
+/* eslint-disable vue/no-mutating-props */
 import type { Option } from '@/types/lead';
 import type { Vehicle } from '@/types/vehicle';
 import type { InertiaForm } from '@inertiajs/vue3';
