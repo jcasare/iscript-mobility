@@ -131,6 +131,65 @@ iscript-mobility/
 
 ---
 
+## 2026-06-07 — Role → permissions matrix + PoLP enforcement (feature/role-permissions-matrix)
+
+Replaces every `role:X` middleware check with `permission:Y` middleware, gives super_admin a runtime UI to toggle which permissions each role gets, and codifies the principle of least privilege as a project-wide rule.
+
+### Permission catalogue (seeded)
+- `dashboard.view`
+- `leads.view`, `leads.create`, `leads.update_status`, `leads.export`
+- `vehicles.view`, `vehicles.manage`
+- `staff.view`, `staff.manage`
+- `bug_reports.view`, `bug_reports.manage`
+- `roles.manage`
+
+### Default mappings (least privilege)
+- **super_admin** — bypasses every check via `Gate::before` in `AppServiceProvider`. Sole holder of `roles.manage` and impersonation.
+- **admin** — leads.view/create/update_status + vehicles.* + staff.view/manage + bug_reports.view/manage. No `leads.export` or `roles.manage`.
+- **manager** — leads.view/create/update_status + leads.export + vehicles.view + dashboard.view. No staff visibility.
+- **agent** — leads.view/create/update_status + vehicles.view + dashboard.view.
+- **finance** — leads.view + leads.export + vehicles.view + dashboard.view (read + reports).
+- **fleet_ops** — vehicles.view/manage + dashboard.view.
+- **stakeholder** — dashboard.view + leads.view + vehicles.view (pure read).
+
+### Backend
+- `RolesAndPermissionsSeeder` extended with `PERMISSIONS` const and `DEFAULT_ROLE_PERMISSIONS` map. Idempotent: only seeds defaults for roles that have no permissions yet.
+- `AppServiceProvider::boot` registers `Gate::before(fn ($u) => $u->hasRole('super_admin') ? true : null)`.
+- `RoleController` (super_admin only): `index` returns roles + permission groups with descriptions; `update` syncs permissions for a single role bound by `{role:name}`.
+- `HandleInertiaRequests` now shares `auth.user.permissions[]` (full catalogue for super_admin).
+
+### Routes migrated from `role:` to `permission:`
+- `permission:leads.view` gates list/show + document streams. Writes split into `leads.create` + `leads.update_status`.
+- `permission:vehicles.view` and `permission:vehicles.manage` gate inventory routes.
+- `permission:staff.view` and `permission:staff.manage` gate staff routes. Impersonation stays super_admin only.
+- `permission:bug_reports.view` / `bug_reports.manage` gate the queue.
+- `permission:roles.manage` gates the matrix UI itself.
+- Literal `staff/roles` route declared before `staff/{user:ulid}` to avoid route-binding 404s.
+
+### Frontend
+- `resources/js/lib/permissions.ts` exposes `can(user, perm)`, `canAny(user, perms[])`. Super_admin short-circuits to `true`. `canWriteLeads` kept as a thin wrapper.
+- `AppSidebar` is now permission-driven: each nav item renders only if the user has the matching permission.
+- `Staff/Roles.vue` matrix admin page:
+  - Left rail role picker + right-side collapsible permission groups (collapsed by default since the catalogue will grow).
+  - Page-wide search across label / description / slug; auto-expands groups containing matches.
+  - Mode toggle: **By role** (left rail + collapsible groups) or **Matrix** (every permission × every role grid, click any cell to flip).
+  - One global Save button persists every dirty role in sequence; left rail and matrix headers show an "Unsaved" pill per dirty role.
+  - Super_admin entry is rendered all-on and disabled with an explainer pill.
+
+### PoLP doctrine (project-wide, see PLAN.md)
+- Every new feature must declare its permissions upfront.
+- Defaults are deny-everything; required permissions are added to each role only when the role's job description requires it.
+- Cross-cutting permissions (e.g. `*.export`) live on roles whose responsibility includes the action, never as blanket "convenience" grants.
+- Replace any `hasRole($role)` check in feature code with `can($permission)` so the matrix UI remains the single source of truth.
+
+---
+
+## 2026-06-07 — Staff CRUD + invite flow + avatar + Settings polish + stakeholder role (feature/staff-and-profile)
+
+Foundation for the role-permissions matrix above. Staff management UI for admins, single role per user, avatar with initials fallback, restyled Settings pages, new `stakeholder` role with read-only access. Shipped and merged.
+
+---
+
 ## 2026-06-07 — Vehicle inventory foundation (feature/vehicle-inventory)
 
 Phase 2a: real `vehicles` table replaces the hardcoded `config/inventory.php`. Foundation for the lead-conversion pipeline (phase 2b) and driver portal (phase 2c).

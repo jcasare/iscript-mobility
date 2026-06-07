@@ -6,6 +6,7 @@ export interface AuthUser {
     name: string;
     email: string;
     roles: string[];
+    permissions: string[];
     avatar_url: string | null;
     initials: string;
 }

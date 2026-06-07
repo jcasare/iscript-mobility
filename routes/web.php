@@ -48,9 +48,9 @@ Route::post('get-started/{lead:ulid}/complete', [LeadController::class, 'complet
     ->name('get-started.complete');
 
 // ----- Internal lead management ------------------------------------------
-// Stakeholders get read-only on dashboard + leads list/detail; write actions
-// stay gated to super_admin|admin|manager|agent.
-Route::middleware(['auth', 'verified', 'role:super_admin|admin|manager|agent|stakeholder'])
+// Routes are gated by permission. The role -> permissions mapping is
+// editable from the Roles admin page.
+Route::middleware(['auth', 'verified', 'permission:leads.view'])
     ->group(function () {
         Route::get('leads', [LeadController::class, 'index'])->name('leads.index');
         Route::get('leads/{lead:ulid}', [LeadController::class, 'show'])->name('leads.show');
@@ -64,21 +64,29 @@ Route::middleware(['auth', 'verified', 'role:super_admin|admin|manager|agent|sta
             ->name('guarantor-documents.download');
     });
 
-Route::middleware(['auth', 'verified', 'role:super_admin|admin|manager|agent'])
-    ->group(function () {
-        Route::get('leads/create', [LeadController::class, 'create'])->name('leads.create');
-        Route::post('leads', [LeadController::class, 'store'])->name('leads.store');
-        Route::post('leads/{lead:ulid}/status', [LeadController::class, 'updateStatus'])
-            ->name('leads.status');
-    });
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('leads/create', [LeadController::class, 'create'])
+        ->middleware('permission:leads.create')
+        ->name('leads.create');
+    Route::post('leads', [LeadController::class, 'store'])
+        ->middleware('permission:leads.create')
+        ->name('leads.store');
+    Route::post('leads/{lead:ulid}/status', [LeadController::class, 'updateStatus'])
+        ->middleware('permission:leads.update_status')
+        ->name('leads.status');
+});
 
 // ----- Internal vehicle inventory ---------------------------------------
-Route::middleware(['auth', 'verified', 'role:super_admin|admin|fleet_ops'])
+Route::middleware(['auth', 'verified', 'permission:vehicles.view'])
     ->group(function () {
         Route::get('vehicles', [VehicleController::class, 'index'])->name('vehicles.index');
+        Route::get('vehicles/{vehicle:ulid}', [VehicleController::class, 'show'])->name('vehicles.show');
+    });
+
+Route::middleware(['auth', 'verified', 'permission:vehicles.manage'])
+    ->group(function () {
         Route::get('vehicles/create', [VehicleController::class, 'create'])->name('vehicles.create');
         Route::post('vehicles', [VehicleController::class, 'store'])->name('vehicles.store');
-        Route::get('vehicles/{vehicle:ulid}', [VehicleController::class, 'show'])->name('vehicles.show');
         Route::get('vehicles/{vehicle:ulid}/edit', [VehicleController::class, 'edit'])->name('vehicles.edit');
         Route::post('vehicles/{vehicle:ulid}', [VehicleController::class, 'update'])->name('vehicles.update');
         Route::delete('vehicles/{vehicle:ulid}', [VehicleController::class, 'destroy'])->name('vehicles.destroy');
@@ -92,21 +100,45 @@ Route::middleware(['auth', 'verified', 'role:super_admin|admin|fleet_ops'])
             ->name('vehicles.photos.primary');
     });
 
-// ----- Staff + impersonation -------------------------------------------
-Route::middleware(['auth', 'verified', 'role:super_admin|admin'])
+// ----- Staff -----------------------------------------------------------
+// Literal routes (staff, staff/create, staff/roles) must be declared
+// before the {user:ulid} routes, otherwise Laravel tries to bind 'roles'
+// or 'create' as a user ULID and returns 404.
+
+// Role -> permissions matrix (super_admin only) — declared first so
+// /staff/roles wins the route match before /staff/{user:ulid}.
+Route::middleware(['auth', 'verified', 'permission:roles.manage'])
     ->group(function () {
-        Route::get('staff', [StaffController::class, 'index'])->name('staff.index');
+        Route::get('staff/roles', [\App\Http\Controllers\RoleController::class, 'index'])->name('roles.index');
+        Route::post('staff/roles/{role:name}/permissions', [\App\Http\Controllers\RoleController::class, 'update'])
+            ->name('roles.update');
+    });
+
+Route::middleware(['auth', 'verified', 'permission:staff.manage'])
+    ->group(function () {
         Route::get('staff/create', [StaffController::class, 'create'])->name('staff.create');
         Route::post('staff', [StaffController::class, 'store'])->name('staff.store');
+    });
+
+Route::middleware(['auth', 'verified', 'permission:staff.view'])
+    ->group(function () {
+        Route::get('staff', [StaffController::class, 'index'])->name('staff.index');
         Route::get('staff/{user:ulid}', [StaffController::class, 'show'])->name('staff.show');
+    });
+
+Route::middleware(['auth', 'verified', 'permission:staff.manage'])
+    ->group(function () {
         Route::get('staff/{user:ulid}/edit', [StaffController::class, 'edit'])->name('staff.edit');
         Route::post('staff/{user:ulid}', [StaffController::class, 'update'])->name('staff.update');
         Route::delete('staff/{user:ulid}', [StaffController::class, 'destroy'])->name('staff.destroy');
         Route::post('staff/{user:ulid}/resend-invite', [StaffController::class, 'resendInvite'])
             ->name('staff.resend-invite');
-        Route::post('staff/{user:ulid}/impersonate', [StaffController::class, 'impersonate'])
-            ->name('staff.impersonate');
     });
+
+// Impersonation is super_admin only and gated inside the controller.
+Route::middleware(['auth', 'verified'])
+    ->post('staff/{user:ulid}/impersonate', [StaffController::class, 'impersonate'])
+    ->name('staff.impersonate');
 
 // Available to anyone currently impersonated so they can always exit.
 Route::middleware(['auth'])
@@ -129,9 +161,12 @@ Route::middleware(['auth', 'verified'])
     ->middleware('throttle:30,1')
     ->name('bug-reports.store');
 
-Route::middleware(['auth', 'verified', 'role:super_admin|admin'])
+Route::middleware(['auth', 'verified', 'permission:bug_reports.view'])
+    ->get('bug-reports', [BugReportController::class, 'index'])
+    ->name('bug-reports.index');
+
+Route::middleware(['auth', 'verified', 'permission:bug_reports.manage'])
     ->group(function () {
-        Route::get('bug-reports', [BugReportController::class, 'index'])->name('bug-reports.index');
         Route::post('bug-reports/{bugReport:ulid}/status', [BugReportController::class, 'updateStatus'])
             ->name('bug-reports.status');
         Route::get('bug-reports/{bugReport:ulid}/screenshot', [BugReportController::class, 'viewScreenshot'])
