@@ -131,6 +131,33 @@ iscript-mobility/
 
 ---
 
+## 2026-06-07 — Vehicle inventory foundation (feature/vehicle-inventory)
+
+Phase 2a: real `vehicles` table replaces the hardcoded `config/inventory.php`. Foundation for the lead-conversion pipeline (phase 2b) and driver portal (phase 2c).
+
+### Schema
+- `vehicles` — make / model / year / trim / VIN / registration / color / mileage / condition / body / fuel / transmission / seats / price_minor / work_and_pay_price_minor / currency / status / description / features (json) / created_by / listed_at.
+- `vehicle_photos` — one-to-many (vehicle_id, disk, path, mime, size, alt, sort_order, is_primary).
+- `leads.vehicle_id` foreign key (nullable, `null on delete`). `vehicle_preference` kept for legacy slugs; `vehicleLabel` accessor prefers the linked vehicle.
+
+### Backend
+- Enums: `VehicleStatus`, `VehicleCondition`, `VehicleBodyType`, `VehicleFuelType`, `VehicleTransmission`.
+- Models: `Vehicle` (currency casts, photos relation, `display_name` accessor), `VehiclePhoto`.
+- `VehicleController` (super_admin | admin | fleet_ops): index (search + sort + pagination + status filter), create / store, show, edit / update, destroy. Photo upload / delete / make-primary. Photo streaming via `vehicle-photos/{photo}/view`.
+- **Duplicate action** — `POST /vehicles/{vehicle}/duplicate` clones 1..50 times with VIN + registration + listed_at cleared, status reset to draft, photo files duplicated on disk so each unit is fully independent. Single-copy redirects to edit; multi-copy redirects to inventory filtered to status=draft.
+- `PublicInventoryController` (public): catalog index with body/fuel filters + slug-based detail page.
+- `VehicleSeeder` replaces `config/inventory.php` with the real Changan Eado EV460 (price GHS 210k, W&P 236k, electric, 5-seat sedan) and its three existing photos copied from `public/images/inventory/eado-ev460/` onto the documents disk.
+
+### Frontend
+- Internal `Vehicles/Index` (sortable table with primary photo, money formatting, status pill).
+- Internal `Vehicles/Create` + `Vehicles/Edit` share a `VehicleForm` component (identity + unit details + specs + pricing + description + chip-based features editor).
+- Internal `Vehicles/Show` — photo gallery with thumbnails + make-primary + delete + add-more upload, pricing card, specs grid, features list, audit panel, **Duplicate modal** asking for 1..50 copies.
+- Public `Inventory/Index` + `Inventory/Show` — magazine-style catalog with photo cards, fuel/body filters, "Apply for this one" CTA that prefills the application via `?vehicle=<slug>`.
+- `LeadController::apply` accepts the `?vehicle=` query and prefills `vehicle_id` on the application form; `StoreLeadRequest` validates the foreign key.
+- AppSidebar adds "Inventory" under Workspace for `super_admin | admin | fleet_ops`; MarketingLayout adds Inventory to the public nav.
+
+---
+
 ## 2026-06-04 — Internal lead dashboard shipped (awaiting merge to main)
 
 Lives on `feature/internal-lead-dashboard`. Open the PR at

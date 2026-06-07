@@ -3,7 +3,9 @@
 use App\Http\Controllers\BugReportController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LeadController;
+use App\Http\Controllers\PublicInventoryController;
 use App\Http\Controllers\StaffController;
+use App\Http\Controllers\VehicleController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -26,6 +28,10 @@ Route::get('get-started/thanks', [LeadController::class, 'applyThanks'])->name('
 Route::get('contact', function () {
     return Inertia::render('Contact');
 })->name('contact');
+
+// ----- Public vehicle catalog --------------------------------------------
+Route::get('inventory', [PublicInventoryController::class, 'index'])->name('inventory.index');
+Route::get('inventory/{vehicle:slug}', [PublicInventoryController::class, 'show'])->name('inventory.show');
 
 // Work & Pay KYC continuation (signed URLs, valid 7 days).
 Route::get('get-started/{lead}/continue', [LeadController::class, 'continueApplication'])
@@ -53,6 +59,28 @@ Route::middleware(['auth', 'verified', 'role:super_admin|admin|manager|agent'])
             ->name('guarantor-documents.view');
         Route::get('guarantor-documents/{document}/download', [LeadController::class, 'downloadGuarantorDocument'])
             ->name('guarantor-documents.download');
+    });
+
+// ----- Internal vehicle inventory ---------------------------------------
+Route::middleware(['auth', 'verified', 'role:super_admin|admin|fleet_ops'])
+    ->group(function () {
+        Route::get('vehicles', [VehicleController::class, 'index'])->name('vehicles.index');
+        Route::get('vehicles/create', [VehicleController::class, 'create'])->name('vehicles.create');
+        Route::post('vehicles', [VehicleController::class, 'store'])->name('vehicles.store');
+        Route::get('vehicles/{vehicle}', [VehicleController::class, 'show'])->name('vehicles.show');
+        Route::get('vehicles/{vehicle}/edit', [VehicleController::class, 'edit'])->name('vehicles.edit');
+        Route::post('vehicles/{vehicle}', [VehicleController::class, 'update'])->name('vehicles.update');
+        Route::delete('vehicles/{vehicle}', [VehicleController::class, 'destroy'])->name('vehicles.destroy');
+        Route::post('vehicles/{vehicle}/duplicate', [VehicleController::class, 'duplicate'])->name('vehicles.duplicate');
+
+        Route::post('vehicles/{vehicle}/photos', [VehicleController::class, 'uploadPhotos'])
+            ->name('vehicles.photos.store');
+        Route::delete('vehicles/{vehicle}/photos/{photo}', [VehicleController::class, 'deletePhoto'])
+            ->name('vehicles.photos.destroy');
+        Route::post('vehicles/{vehicle}/photos/{photo}/primary', [VehicleController::class, 'makePrimary'])
+            ->name('vehicles.photos.primary');
+        Route::get('vehicle-photos/{photo}/view', [VehicleController::class, 'viewPhoto'])
+            ->name('vehicle-photos.view');
     });
 
 // ----- Staff + impersonation -------------------------------------------

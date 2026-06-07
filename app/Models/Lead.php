@@ -65,6 +65,7 @@ class Lead extends Model
         'emergency_contact_name',
         'emergency_contact_phone',
         'vehicle_preference',
+        'vehicle_id',
         'notes',
         'signature_text',
         'signed_at',
@@ -92,6 +93,12 @@ class Lead extends Model
         return $this->belongsTo(User::class, 'assigned_to_user_id');
     }
 
+    /** @return BelongsTo<Vehicle, $this> */
+    public function vehicle(): BelongsTo
+    {
+        return $this->belongsTo(Vehicle::class);
+    }
+
     public function statusChanges(): HasMany
     {
         return $this->hasMany(LeadStatusChange::class);
@@ -116,6 +123,9 @@ class Lead extends Model
     protected function vehicleLabel(): Attribute
     {
         return Attribute::get(function (): ?string {
+            if ($this->vehicle) {
+                return $this->vehicle->display_name;
+            }
             if (empty($this->vehicle_preference)) {
                 return null;
             }

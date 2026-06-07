@@ -27,6 +27,12 @@ function toggleTheme() {
                 <Wordmark size="md" />
                 <nav class="flex items-center gap-1 text-sm">
                     <Link
+                        :href="route('inventory.index')"
+                        class="hidden rounded-full px-3 py-1.5 text-muted-foreground transition-colors hover:text-foreground sm:inline-flex"
+                    >
+                        Inventory
+                    </Link>
+                    <Link
                         :href="route('contact')"
                         class="hidden rounded-full px-3 py-1.5 text-muted-foreground transition-colors hover:text-foreground sm:inline-flex"
                     >

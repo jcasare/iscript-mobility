@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\DocumentKind;
 use App\Enums\LeadStatus;
 use App\Enums\LeadType;
+use App\Enums\VehicleStatus;
 use App\Http\Requests\CompleteLeadKycRequest;
 use App\Http\Requests\StoreInternalLeadRequest;
 use App\Http\Requests\StoreLeadRequest;
@@ -13,6 +14,7 @@ use App\Models\GuarantorDocument;
 use App\Models\Lead;
 use App\Models\LeadDocument;
 use App\Models\User;
+use App\Models\Vehicle;
 use App\Services\LeadIntakeService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,17 +28,34 @@ class LeadController extends Controller
 {
     // ---- Public --------------------------------------------------------
 
-    public function apply(): Response
+    public function apply(Request $request): Response
     {
-        $vehicles = collect((array) config('inventory.vehicles'))
-            ->push(['value' => 'other', 'label' => 'Other or not sure yet'])
+        $available = Vehicle::query()
+            ->where('status', VehicleStatus::Available->value)
+            ->orderBy('make')
+            ->orderBy('model')
+            ->get(['id', 'slug', 'make', 'model', 'year_made', 'price_minor', 'work_and_pay_price_minor', 'currency_code']);
+
+        $vehicles = $available
+            ->map(fn ($v) => [
+                'value' => (string) $v->id,
+                'slug' => $v->slug,
+                'label' => trim("{$v->year_made} {$v->make} {$v->model}"),
+            ])
+            ->concat([['value' => 'other', 'slug' => null, 'label' => 'Other or not sure yet']])
             ->values()
             ->all();
+
+        $preselectSlug = $request->string('vehicle')->toString();
+        $preselected = $preselectSlug !== ''
+            ? $available->firstWhere('slug', $preselectSlug)
+            : null;
 
         return Inertia::render('Apply', [
             'leadTypes' => $this->leadTypeOptions(),
             'defaultCurrency' => config('branding.default_currency'),
             'vehicles' => $vehicles,
+            'preselectedVehicleId' => $preselected?->id,
         ]);
     }
 
@@ -239,8 +258,17 @@ class LeadController extends Controller
 
     public function create(): Response
     {
-        $vehicles = collect((array) config('inventory.vehicles'))
-            ->push(['value' => 'other', 'label' => 'Other or not sure yet'])
+        $vehicles = Vehicle::query()
+            ->where('status', VehicleStatus::Available->value)
+            ->orderBy('make')
+            ->orderBy('model')
+            ->get(['id', 'slug', 'make', 'model', 'year_made'])
+            ->map(fn ($v) => [
+                'value' => (string) $v->id,
+                'slug' => $v->slug,
+                'label' => trim("{$v->year_made} {$v->make} {$v->model}"),
+            ])
+            ->concat([['value' => 'other', 'slug' => null, 'label' => 'Other or not sure yet']])
             ->values()
             ->all();
 
@@ -277,6 +305,8 @@ class LeadController extends Controller
     {
         $lead->load([
             'assignedTo:id,name',
+            'vehicle',
+            'vehicle.photos' => fn ($q) => $q->where('is_primary', true)->limit(1),
             'documents' => fn ($q) => $q->orderBy('kind'),
             'guarantors' => fn ($q) => $q->orderBy('position'),
             'guarantors.documents' => fn ($q) => $q->orderBy('kind'),
