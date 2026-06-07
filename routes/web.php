@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AvatarController;
 use App\Http\Controllers\BugReportController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LeadController;
@@ -47,15 +48,12 @@ Route::post('get-started/{lead:ulid}/complete', [LeadController::class, 'complet
     ->name('get-started.complete');
 
 // ----- Internal lead management ------------------------------------------
-Route::middleware(['auth', 'verified', 'role:super_admin|admin|manager|agent'])
+// Stakeholders get read-only on dashboard + leads list/detail; write actions
+// stay gated to super_admin|admin|manager|agent.
+Route::middleware(['auth', 'verified', 'role:super_admin|admin|manager|agent|stakeholder'])
     ->group(function () {
         Route::get('leads', [LeadController::class, 'index'])->name('leads.index');
-        Route::get('leads/create', [LeadController::class, 'create'])->name('leads.create');
-        Route::post('leads', [LeadController::class, 'store'])->name('leads.store');
         Route::get('leads/{lead:ulid}', [LeadController::class, 'show'])->name('leads.show');
-        Route::post('leads/{lead:ulid}/status', [LeadController::class, 'updateStatus'])
-            ->name('leads.status');
-
         Route::get('lead-documents/{document:ulid}/view', [LeadController::class, 'viewLeadDocument'])
             ->name('lead-documents.view');
         Route::get('lead-documents/{document:ulid}/download', [LeadController::class, 'downloadLeadDocument'])
@@ -64,6 +62,14 @@ Route::middleware(['auth', 'verified', 'role:super_admin|admin|manager|agent'])
             ->name('guarantor-documents.view');
         Route::get('guarantor-documents/{document:ulid}/download', [LeadController::class, 'downloadGuarantorDocument'])
             ->name('guarantor-documents.download');
+    });
+
+Route::middleware(['auth', 'verified', 'role:super_admin|admin|manager|agent'])
+    ->group(function () {
+        Route::get('leads/create', [LeadController::class, 'create'])->name('leads.create');
+        Route::post('leads', [LeadController::class, 'store'])->name('leads.store');
+        Route::post('leads/{lead:ulid}/status', [LeadController::class, 'updateStatus'])
+            ->name('leads.status');
     });
 
 // ----- Internal vehicle inventory ---------------------------------------
@@ -90,6 +96,14 @@ Route::middleware(['auth', 'verified', 'role:super_admin|admin|fleet_ops'])
 Route::middleware(['auth', 'verified', 'role:super_admin|admin'])
     ->group(function () {
         Route::get('staff', [StaffController::class, 'index'])->name('staff.index');
+        Route::get('staff/create', [StaffController::class, 'create'])->name('staff.create');
+        Route::post('staff', [StaffController::class, 'store'])->name('staff.store');
+        Route::get('staff/{user:ulid}', [StaffController::class, 'show'])->name('staff.show');
+        Route::get('staff/{user:ulid}/edit', [StaffController::class, 'edit'])->name('staff.edit');
+        Route::post('staff/{user:ulid}', [StaffController::class, 'update'])->name('staff.update');
+        Route::delete('staff/{user:ulid}', [StaffController::class, 'destroy'])->name('staff.destroy');
+        Route::post('staff/{user:ulid}/resend-invite', [StaffController::class, 'resendInvite'])
+            ->name('staff.resend-invite');
         Route::post('staff/{user:ulid}/impersonate', [StaffController::class, 'impersonate'])
             ->name('staff.impersonate');
     });
@@ -98,6 +112,16 @@ Route::middleware(['auth', 'verified', 'role:super_admin|admin'])
 Route::middleware(['auth'])
     ->post('impersonate/leave', [StaffController::class, 'leaveImpersonation'])
     ->name('impersonate.leave');
+
+// ----- Avatars -----------------------------------------------------------
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::post('avatar', [AvatarController::class, 'store'])->name('avatar.store');
+    Route::delete('avatar', [AvatarController::class, 'destroy'])->name('avatar.destroy');
+});
+
+Route::middleware(['auth', 'verified'])
+    ->get('avatars/{user:ulid}', [AvatarController::class, 'show'])
+    ->name('avatars.view');
 
 // ----- Bug reports ------------------------------------------------------
 Route::middleware(['auth', 'verified'])

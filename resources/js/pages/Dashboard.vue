@@ -6,6 +6,7 @@ import Sparkline from '@/components/charts/Sparkline.vue';
 import RangePicker from '@/components/dashboard/RangePicker.vue';
 import StatusPill from '@/components/StatusPill.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { canWriteLeads } from '@/lib/permissions';
 import { fullDate, relativeTime } from '@/lib/relativeTime';
 import type { BreadcrumbItemType, SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/vue3';
@@ -112,6 +113,7 @@ const greeting = computed(() => {
     return 'Good evening';
 });
 const firstName = computed(() => (page.props.auth?.user?.name ?? '').split(' ')[0] || 'there');
+const canCreate = computed(() => canWriteLeads(page.props.auth?.user));
 const todayLabel = computed(() => new Date().toLocaleDateString('en-GH', { weekday: 'long', month: 'long', day: 'numeric' }));
 
 const seriesValues = computed(() => live.dailySeries.map((d) => d.count));
@@ -196,6 +198,7 @@ const rangeKey = computed(() => `${live.range.value}:${live.range.from}:${live.r
                         </p>
                     </div>
                     <Link
+                        v-if="canCreate"
                         :href="route('leads.create')"
                         class="inline-flex items-center gap-1.5 rounded-full bg-brand px-4 py-2.5 text-xs font-medium text-brand-foreground transition-opacity hover:opacity-90"
                     >

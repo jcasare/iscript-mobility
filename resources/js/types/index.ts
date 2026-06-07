@@ -2,9 +2,12 @@ import type { LucideIcon } from 'lucide-vue-next';
 
 export interface AuthUser {
     id: number;
+    ulid: string;
     name: string;
     email: string;
     roles: string[];
+    avatar_url: string | null;
+    initials: string;
 }
 
 export interface Auth {

@@ -1,111 +1,151 @@
 <script setup lang="ts">
-import { TransitionRoot } from '@headlessui/vue';
-import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
-
 import DeleteUser from '@/components/DeleteUser.vue';
-import HeadingSmall from '@/components/HeadingSmall.vue';
-import InputError from '@/components/InputError.vue';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import UserAvatar from '@/components/UserAvatar.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
-import { type BreadcrumbItem, type SharedData, type User } from '@/types';
+import { type BreadcrumbItem, type SharedData } from '@/types';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
+import { Camera, Loader2, Trash2 } from 'lucide-vue-next';
+import { computed, ref } from 'vue';
 
 interface Props {
     mustVerifyEmail: boolean;
     status?: string;
-    className?: string;
 }
 
 defineProps<Props>();
 
-const breadcrumbs: BreadcrumbItem[] = [
-    {
-        title: 'Profile settings',
-        href: '/settings/profile',
-    },
-];
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'Profile', href: '/settings/profile' }];
 
 const page = usePage<SharedData>();
-const user = page.props.auth.user as User;
+const user = computed(() => page.props.auth.user!);
 
 const form = useForm({
-    name: user.name,
-    email: user.email,
+    name: user.value.name,
+    email: user.value.email,
 });
 
-const submit = () => {
-    form.patch(route('profile.update'), {
-        preserveScroll: true,
-    });
-};
+function submit() {
+    form.patch(route('profile.update'), { preserveScroll: true });
+}
+
+const avatarForm = useForm({ avatar: null as File | null });
+const fileInput = ref<HTMLInputElement | null>(null);
+
+function pickFile() {
+    fileInput.value?.click();
+}
+
+function onFile(e: Event) {
+    const target = e.target as HTMLInputElement;
+    avatarForm.avatar = target.files?.[0] ?? null;
+    if (avatarForm.avatar) {
+        avatarForm.post(route('avatar.store'), {
+            forceFormData: true,
+            preserveScroll: true,
+            onFinish: () => {
+                avatarForm.reset();
+                if (fileInput.value) fileInput.value.value = '';
+            },
+        });
+    }
+}
+
+function removeAvatar() {
+    if (!confirm('Remove your avatar?')) return;
+    router.delete(route('avatar.destroy'), { preserveScroll: true });
+}
 </script>
 
 <template>
     <AppLayout :breadcrumbs="breadcrumbs">
-        <Head title="Profile settings" />
+        <Head title="Profile" />
 
         <SettingsLayout>
-            <div class="flex flex-col space-y-6">
-                <HeadingSmall title="Profile information" description="Update your name and email address" />
+            <div class="space-y-8">
+                <article class="rounded-3xl bg-card p-6 ring-1 ring-border/60 sm:p-8">
+                    <header class="mb-6">
+                        <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Profile</p>
+                        <h2 class="mt-1 text-xl font-medium tracking-tight text-foreground">Name, email and avatar</h2>
+                    </header>
 
-                <form @submit.prevent="submit" class="space-y-6">
-                    <div class="grid gap-2">
-                        <Label for="name">Name</Label>
-                        <Input id="name" class="mt-1 block w-full" v-model="form.name" required autocomplete="name" placeholder="Full name" />
-                        <InputError class="mt-2" :message="form.errors.name" />
-                    </div>
-
-                    <div class="grid gap-2">
-                        <Label for="email">Email address</Label>
-                        <Input
-                            id="email"
-                            type="email"
-                            class="mt-1 block w-full"
-                            v-model="form.email"
-                            required
-                            autocomplete="username"
-                            placeholder="Email address"
-                        />
-                        <InputError class="mt-2" :message="form.errors.email" />
-                    </div>
-
-                    <div v-if="mustVerifyEmail && !user.email_verified_at">
-                        <p class="mt-2 text-sm text-neutral-800">
-                            Your email address is unverified.
-                            <Link
-                                :href="route('verification.send')"
-                                method="post"
-                                as="button"
-                                class="focus:outline-hidden rounded-md text-sm text-neutral-600 underline hover:text-neutral-900 focus:ring-2 focus:ring-offset-2"
-                            >
-                                Click here to re-send the verification email.
-                            </Link>
-                        </p>
-
-                        <div v-if="status === 'verification-link-sent'" class="mt-2 text-sm font-medium text-green-600">
-                            A new verification link has been sent to your email address.
+                    <div class="mb-8 flex flex-wrap items-center gap-5">
+                        <UserAvatar :name="user.name" :initials="user.initials" :avatar-url="user.avatar_url" size="xl" />
+                        <div class="space-y-2">
+                            <div class="flex flex-wrap gap-2">
+                                <button
+                                    type="button"
+                                    class="inline-flex items-center gap-1.5 rounded-full bg-foreground/5 px-3.5 py-2 text-xs font-medium text-foreground transition-colors hover:bg-foreground/10 disabled:opacity-50"
+                                    :disabled="avatarForm.processing"
+                                    @click="pickFile"
+                                >
+                                    <Loader2 v-if="avatarForm.processing" class="size-3.5 animate-spin" />
+                                    <Camera v-else class="size-3.5" />
+                                    {{ user.avatar_url ? 'Change photo' : 'Upload photo' }}
+                                </button>
+                                <button
+                                    v-if="user.avatar_url"
+                                    type="button"
+                                    class="inline-flex items-center gap-1.5 rounded-full bg-destructive/10 px-3.5 py-2 text-xs font-medium text-destructive transition-colors hover:bg-destructive/15"
+                                    @click="removeAvatar"
+                                >
+                                    <Trash2 class="size-3.5" />
+                                    Remove
+                                </button>
+                            </div>
+                            <p class="text-[11px] text-muted-foreground">PNG, JPG or WEBP under 4 MB. Square works best.</p>
+                            <input ref="fileInput" type="file" class="sr-only" accept="image/png,image/jpeg,image/webp" @change="onFile" />
                         </div>
                     </div>
 
-                    <div class="flex items-center gap-4">
-                        <Button :disabled="form.processing">Save</Button>
+                    <form class="space-y-5" @submit.prevent="submit">
+                        <label class="block space-y-1.5">
+                            <span class="text-xs font-medium text-foreground">Name</span>
+                            <input
+                                v-model="form.name"
+                                type="text"
+                                required
+                                autocomplete="name"
+                                class="block w-full rounded-xl bg-muted/40 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:bg-muted/70"
+                            />
+                            <p v-if="form.errors.name" class="text-xs text-destructive">{{ form.errors.name }}</p>
+                        </label>
 
-                        <TransitionRoot
-                            :show="form.recentlySuccessful"
-                            enter="transition ease-in-out"
-                            enter-from="opacity-0"
-                            leave="transition ease-in-out"
-                            leave-to="opacity-0"
-                        >
-                            <p class="text-sm text-neutral-600">Saved.</p>
-                        </TransitionRoot>
-                    </div>
-                </form>
+                        <label class="block space-y-1.5">
+                            <span class="text-xs font-medium text-foreground">Email address</span>
+                            <input
+                                v-model="form.email"
+                                type="email"
+                                required
+                                autocomplete="username"
+                                class="block w-full rounded-xl bg-muted/40 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:bg-muted/70"
+                            />
+                            <p v-if="form.errors.email" class="text-xs text-destructive">{{ form.errors.email }}</p>
+                        </label>
+
+                        <div v-if="mustVerifyEmail" class="rounded-2xl bg-amber-500/10 px-4 py-3 text-xs text-amber-700 dark:text-amber-300">
+                            Your email address is unverified.
+                            <Link :href="route('verification.send')" method="post" as="button" class="ml-1 font-medium underline">
+                                Re-send verification.
+                            </Link>
+                            <span v-if="status === 'verification-link-sent'" class="ml-1 font-medium text-success"> Sent. </span>
+                        </div>
+
+                        <div class="flex items-center justify-end gap-3 border-t border-border/40 pt-5">
+                            <span v-if="form.recentlySuccessful" class="text-xs text-success">Saved.</span>
+                            <button
+                                type="submit"
+                                :disabled="form.processing"
+                                class="inline-flex items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-xs font-medium text-brand-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
+                            >
+                                {{ form.processing ? 'Saving…' : 'Save changes' }}
+                            </button>
+                        </div>
+                    </form>
+                </article>
+
+                <DeleteUser />
             </div>
-
-            <DeleteUser />
         </SettingsLayout>
     </AppLayout>
 </template>
