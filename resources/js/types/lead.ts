@@ -25,6 +25,7 @@ export interface LeadStatusChange {
 
 export interface Lead {
     id: number;
+    ulid: string;
     name: string;
     email: string | null;
     phone: string;

@@ -51,6 +51,7 @@ class LeadIntakeService
             'emergency_contact_name' => $payload['emergency_contact_name'] ?? null,
             'emergency_contact_phone' => $payload['emergency_contact_phone'] ?? null,
             'vehicle_preference' => $payload['vehicle_preference'] ?? null,
+            'vehicle_id' => $payload['vehicle_id'] ?? null,
             'notes' => $payload['notes'] ?? null,
         ]);
     }

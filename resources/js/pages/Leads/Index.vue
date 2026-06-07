@@ -73,8 +73,8 @@ watch(
     },
 );
 
-function go(id: number) {
-    router.visit(route('leads.show', id));
+function go(ulid: string) {
+    router.visit(route('leads.show', ulid));
 }
 
 function typeLabel(value: string): string {
@@ -236,7 +236,7 @@ function pageNumberFromLabel(label: string): string {
                             :key="l.id"
                             tabindex="0"
                             class="group cursor-pointer border-t border-border/40 transition-colors hover:bg-muted/40 focus:bg-muted/40 focus:outline-none"
-                            @click="go(l.id)"
+                            @click="go(l.ulid)"
                             @keydown.enter="go(l.id)"
                         >
                             <td class="py-4 pl-4 pr-4 sm:pl-6 lg:pl-8">

@@ -16,6 +16,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
+ * @property string $ulid
  * @property string $name
  * @property string|null $email
  * @property string $phone
@@ -41,7 +42,7 @@ use Illuminate\Support\Carbon;
 class Lead extends Model
 {
     /** @use HasFactory<LeadFactory> */
-    use HasFactory;
+    use \App\Models\Concerns\HasUlid, HasFactory;
 
     /** In-memory only; consumed by LeadObserver when status changes. */
     public ?string $statusChangeReason = null;
@@ -65,6 +66,7 @@ class Lead extends Model
         'emergency_contact_name',
         'emergency_contact_phone',
         'vehicle_preference',
+        'vehicle_id',
         'notes',
         'signature_text',
         'signed_at',
@@ -92,6 +94,12 @@ class Lead extends Model
         return $this->belongsTo(User::class, 'assigned_to_user_id');
     }
 
+    /** @return BelongsTo<Vehicle, $this> */
+    public function vehicle(): BelongsTo
+    {
+        return $this->belongsTo(Vehicle::class);
+    }
+
     public function statusChanges(): HasMany
     {
         return $this->hasMany(LeadStatusChange::class);
@@ -116,6 +124,9 @@ class Lead extends Model
     protected function vehicleLabel(): Attribute
     {
         return Attribute::get(function (): ?string {
+            if ($this->vehicle) {
+                return $this->vehicle->display_name;
+            }
             if (empty($this->vehicle_preference)) {
                 return null;
             }

@@ -10,7 +10,8 @@ import { computed, nextTick } from 'vue';
 interface Props {
     leadTypes: Option<LeadType>[];
     defaultCurrency: string;
-    vehicles: { value: string; label: string }[];
+    vehicles: { value: string; slug: string | null; label: string }[];
+    preselectedVehicleId: number | null;
 }
 
 const props = defineProps<Props>();
@@ -24,22 +25,28 @@ const form = useForm({
     phone: '',
     email: '',
     region: '',
-    vehicle_preference: '',
+    vehicle_preference: props.preselectedVehicleId ? String(props.preselectedVehicleId) : '',
+    vehicle_id: props.preselectedVehicleId ?? (null as number | null),
     notes: '',
     source: 'web',
 });
 
 function submit() {
-    form.transform((data) => ({
-        lead_type: data.lead_type,
-        name: data.name,
-        phone: data.phone,
-        email: data.email || null,
-        region: data.region || null,
-        vehicle_preference: data.vehicle_preference || null,
-        notes: data.notes || null,
-        source: data.source,
-    })).post(route('get-started.store'), {
+    form.transform((data) => {
+        const idCandidate = Number(data.vehicle_preference);
+        const isNumeric = data.vehicle_preference !== '' && data.vehicle_preference !== 'other' && Number.isFinite(idCandidate);
+        return {
+            lead_type: data.lead_type,
+            name: data.name,
+            phone: data.phone,
+            email: data.email || null,
+            region: data.region || null,
+            vehicle_id: isNumeric ? idCandidate : null,
+            vehicle_preference: isNumeric ? null : data.vehicle_preference || null,
+            notes: data.notes || null,
+            source: data.source,
+        };
+    }).post(route('get-started.store'), {
         onError: () => {
             const firstError = Object.keys(form.errors)[0];
             if (firstError) {

@@ -18,10 +18,11 @@ class StaffController extends Controller
         $users = User::query()
             ->with(['roles:id,name'])
             ->orderBy('name')
-            ->get(['id', 'name', 'email'])
+            ->get(['id', 'ulid', 'name', 'email'])
             ->map(function (User $u) use ($viewer) {
                 return [
                     'id' => $u->getKey(),
+                    'ulid' => $u->getAttribute('ulid'),
                     'name' => $u->name,
                     'email' => $u->email,
                     'roles' => $u->roles->pluck('name')->all(),
