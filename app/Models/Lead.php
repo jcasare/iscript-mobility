@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\LeadStatus;
 use App\Enums\LeadType;
+use App\Models\Concerns\HasUlid;
 use App\Observers\LeadObserver;
 use Database\Factories\LeadFactory;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
@@ -42,7 +43,7 @@ use Illuminate\Support\Carbon;
 class Lead extends Model
 {
     /** @use HasFactory<LeadFactory> */
-    use \App\Models\Concerns\HasUlid, HasFactory;
+    use HasFactory, HasUlid;
 
     /** In-memory only; consumed by LeadObserver when status changes. */
     public ?string $statusChangeReason = null;

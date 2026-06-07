@@ -6,7 +6,7 @@ import { Head, Link } from '@inertiajs/vue3';
 import { ArrowRight, BatteryCharging, Check, ChevronLeft, Fuel, Settings2 } from 'lucide-vue-next';
 import { ref } from 'vue';
 
-const props = defineProps<{ vehicle: Vehicle }>();
+defineProps<{ vehicle: Vehicle }>();
 const activeImage = ref(0);
 
 function photoUrl(id: number): string {
