@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\User;
+use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -52,6 +53,9 @@ class HandleInertiaRequests extends Middleware
                 'user' => $current ? array_merge($current->only(['id', 'name', 'email']), [
                     'ulid' => $current->getAttribute('ulid'),
                     'roles' => $current->getRoleNames()->all(),
+                    'permissions' => $current->hasRole('super_admin')
+                        ? RolesAndPermissionsSeeder::PERMISSIONS
+                        : $current->getAllPermissions()->pluck('name')->all(),
                     'avatar_url' => $current->avatar_url,
                     'initials' => $current->initials,
                 ]) : null,

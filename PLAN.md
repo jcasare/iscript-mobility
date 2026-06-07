@@ -108,6 +108,54 @@ Used for:
 
 ---
 
+# Access Control & Permissions
+
+Authorisation is enforced via Spatie laravel-permission with a fixed permission catalogue and an admin-editable role → permissions matrix at `/staff/roles`. Roles are buckets; permissions are the actual capability check. Routes are gated by `permission:X` middleware, never by `role:Y`.
+
+## Principle of Least Privilege (PoLP) — project-wide rule
+
+Every feature must follow these rules:
+
+1. **Declare permissions upfront.** When adding any internal route or write action, define the permission slug (`resource.action`) before writing the controller. Add it to `RolesAndPermissionsSeeder::PERMISSIONS`.
+2. **Default to deny.** A new permission is not attached to any role by seed unless that role's job description requires it. Admin can grant it from the matrix UI at runtime.
+3. **Use `permission:` middleware, never `role:`.** The matrix UI is the single source of truth for what each role can do; hard-coding role checks defeats it.
+4. **Use `can()` in Vue.** Frontend visibility checks go through `lib/permissions.ts::can(user, perm)`. Never branch on `user.roles.includes('admin')` in components.
+5. **Super admin is the only role allowed to bypass.** Implemented once via `Gate::before` in `AppServiceProvider`. Impersonation is also super_admin only and gated inside the controller, not via permissions.
+6. **Document every new permission in the feature's PR.** The permission catalogue + default mapping is part of the feature spec, not an afterthought.
+
+## Roles
+
+The seeded roles correspond to real job functions. Each user has exactly one role; capabilities are derived entirely from the role's permission set.
+
+- `super_admin` — bypass everything via Gate::before. Sole holder of `roles.manage` and impersonation. Used by the operator/founder.
+- `admin` — operational top. Manages staff, leads, vehicles, bug triage. Cannot edit the role-permissions matrix and does not get exports by default.
+- `manager` — pipeline owner. Drives leads through the funnel. Gets `leads.export` for reporting. No staff visibility, no vehicle writes.
+- `agent` — front-line intake. Creates leads and moves them early in the funnel. No exports, no staff visibility, no vehicle writes.
+- `finance` — reads lead financial profile + price sheets, runs `leads.export` for accounting. Strictly read-only on the operational side.
+- `fleet_ops` — owns the physical fleet only. No lead visibility (PII out of scope).
+- `stakeholder` — executive / investor visibility. Pure read on dashboard, leads, vehicles. No interaction.
+
+## Permission catalogue (current)
+
+Tracked in `RolesAndPermissionsSeeder::PERMISSIONS`. When this list grows, the matrix UI surfaces the new permission as a row, default-deny until granted.
+
+```text
+dashboard.view
+leads.view
+leads.create
+leads.update_status
+leads.export
+vehicles.view
+vehicles.manage
+staff.view
+staff.manage
+bug_reports.view
+bug_reports.manage
+roles.manage
+```
+
+---
+
 # Domain Architecture
 
 ## Domain A: CRM & Customer Lifecycle

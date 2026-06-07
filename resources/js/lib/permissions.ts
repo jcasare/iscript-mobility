@@ -1,13 +1,20 @@
 import type { AuthUser } from '@/types';
 
-const WRITE_ROLES = ['super_admin', 'admin', 'manager', 'agent'];
-
-export function canWriteLeads(user: AuthUser | null | undefined): boolean {
+export function can(user: AuthUser | null | undefined, permission: string): boolean {
     if (!user) return false;
-    return user.roles.some((r) => WRITE_ROLES.includes(r));
+    if (user.roles.includes('super_admin')) return true;
+    return user.permissions.includes(permission);
 }
 
-export function hasRole(user: AuthUser | null | undefined, roles: string[]): boolean {
+export function canAny(user: AuthUser | null | undefined, permissions: string[]): boolean {
     if (!user) return false;
-    return user.roles.some((r) => roles.includes(r));
+    if (user.roles.includes('super_admin')) return true;
+    return permissions.some((p) => user.permissions.includes(p));
+}
+
+// Kept for backwards compatibility with existing call sites that asked
+// "can this user write to leads?" — answered by the more specific
+// permissions now.
+export function canWriteLeads(user: AuthUser | null | undefined): boolean {
+    return canAny(user, ['leads.create', 'leads.update_status']);
 }
