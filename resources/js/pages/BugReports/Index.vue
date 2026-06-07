@@ -16,6 +16,7 @@ interface Reporter {
 
 interface BugReport {
     id: number;
+    ulid: string;
     reporter: Reporter | null;
     url: string | null;
     user_agent: string | null;
@@ -75,8 +76,8 @@ function cancelEdit() {
     transitionForm.clearErrors();
 }
 
-function saveStatus(id: number) {
-    transitionForm.post(route('bug-reports.status', id), {
+function saveStatus(ulid: string) {
+    transitionForm.post(route('bug-reports.status', ulid), {
         preserveScroll: true,
         onSuccess: () => {
             editing.value = null;
@@ -153,13 +154,13 @@ function pageLabel(label: string): string {
 
                     <a
                         v-if="r.screenshot_path"
-                        :href="route('bug-reports.screenshot', r.id)"
+                        :href="route('bug-reports.screenshot', r.ulid)"
                         target="_blank"
                         rel="noopener"
                         class="mt-4 block overflow-hidden rounded-2xl bg-background/60"
                     >
                         <img
-                            :src="route('bug-reports.screenshot', r.id)"
+                            :src="route('bug-reports.screenshot', r.ulid)"
                             alt="Bug screenshot"
                             class="max-h-72 w-full object-contain"
                             loading="lazy"
@@ -171,7 +172,7 @@ function pageLabel(label: string): string {
                         <span class="mt-1 block whitespace-pre-line">{{ r.triage_notes }}</span>
                     </p>
 
-                    <form v-if="editing === r.id" class="mt-4 space-y-3 border-t border-border/40 pt-4" @submit.prevent="saveStatus(r.id)">
+                    <form v-if="editing === r.id" class="mt-4 space-y-3 border-t border-border/40 pt-4" @submit.prevent="saveStatus(r.ulid)">
                         <div class="flex flex-wrap gap-1.5">
                             <button
                                 v-for="s in statuses"

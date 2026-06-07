@@ -7,6 +7,7 @@ use App\Enums\VehicleCondition;
 use App\Enums\VehicleFuelType;
 use App\Enums\VehicleStatus;
 use App\Enums\VehicleTransmission;
+use App\Models\Concerns\HasUlid;
 use Database\Factories\VehicleFactory;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -17,6 +18,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
+ * @property string $ulid
  * @property string $slug
  * @property string $make
  * @property string $model
@@ -46,7 +48,7 @@ use Illuminate\Support\Carbon;
 class Vehicle extends Model
 {
     /** @use HasFactory<VehicleFactory> */
-    use HasFactory;
+    use HasFactory, HasUlid;
 
     protected $fillable = [
         'slug',

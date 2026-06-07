@@ -70,7 +70,7 @@ function statusLabel(value: string): string {
 
 function primaryPhoto(v: Vehicle): string | null {
     const photo = v.photos?.find((p) => p.is_primary) ?? v.photos?.[0];
-    return photo ? route('vehicle-photos.view', photo.id) : null;
+    return photo ? route('vehicle-photos.view', photo.ulid) : null;
 }
 
 function pageLabel(label: string): string {
@@ -158,7 +158,7 @@ function pageLabel(label: string): string {
                                 v-for="v in vehicles.data"
                                 :key="v.id"
                                 class="cursor-pointer transition-colors hover:bg-muted/40"
-                                @click="router.visit(route('vehicles.show', v.id))"
+                                @click="router.visit(route('vehicles.show', v.ulid))"
                             >
                                 <td class="px-5 py-3">
                                     <div class="flex items-center gap-3">

@@ -18,7 +18,6 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class VehicleController extends Controller
 {
@@ -225,15 +224,6 @@ class VehicleController extends Controller
         $photo->update(['is_primary' => true]);
 
         return back();
-    }
-
-    public function viewPhoto(VehiclePhoto $photo): StreamedResponse
-    {
-        return Storage::disk($photo->disk)->response(
-            $photo->path,
-            $photo->path,
-            ['Content-Type' => $photo->mime ?: 'application/octet-stream'],
-        );
     }
 
     /**

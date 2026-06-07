@@ -65,7 +65,7 @@ class LeadController extends Controller
 
         if ($lead->lead_type === LeadType::WorkAndPay) {
             return redirect()->to(
-                URL::temporarySignedRoute('get-started.continue', now()->addDays(7), ['lead' => $lead->id]),
+                URL::temporarySignedRoute('get-started.continue', now()->addDays(7), ['lead' => $lead->ulid]),
             );
         }
 
@@ -94,7 +94,7 @@ class LeadController extends Controller
             'completeUrl' => URL::temporarySignedRoute(
                 'get-started.complete',
                 now()->addDays(7),
-                ['lead' => $lead->id],
+                ['lead' => $lead->ulid],
             ),
             'documentKinds' => [
                 'applicant' => collect(DocumentKind::applicantWorkAndPaySet())

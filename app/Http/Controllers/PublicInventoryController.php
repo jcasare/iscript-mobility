@@ -5,10 +5,14 @@ namespace App\Http\Controllers;
 use App\Enums\VehicleBodyType;
 use App\Enums\VehicleFuelType;
 use App\Enums\VehicleStatus;
+use App\Models\User;
 use App\Models\Vehicle;
+use App\Models\VehiclePhoto;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PublicInventoryController extends Controller
 {
@@ -54,5 +58,30 @@ class PublicInventoryController extends Controller
         return Inertia::render('Inventory/Show', [
             'vehicle' => $vehicle,
         ]);
+    }
+
+    /**
+     * Stream a vehicle photo. Available to anyone if the parent vehicle is
+     * currently listable; restricted to internal staff otherwise. The
+     * photo is bound by ULID so URLs can't be enumerated by guessing ids.
+     */
+    public function viewPhoto(VehiclePhoto $photo): StreamedResponse
+    {
+        $photo->load('vehicle:id,status');
+
+        /** @var User|null $user */
+        $user = auth()->user();
+        $internal = $user?->hasAnyRole(['super_admin', 'admin', 'fleet_ops', 'manager', 'agent']) === true;
+        $listable = $photo->vehicle
+            && in_array($photo->vehicle->status, [VehicleStatus::Available, VehicleStatus::Reserved], true);
+
+        abort_unless($listable || $internal, 404);
+
+        return Storage::disk((string) $photo->disk)
+            ->response(
+                (string) $photo->path,
+                'photo',
+                ['Content-Type' => $photo->mime ?: 'application/octet-stream'],
+            );
     }
 }

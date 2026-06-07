@@ -6,6 +6,7 @@ import { Eye, ShieldCheck, Users } from 'lucide-vue-next';
 
 interface StaffUser {
     id: number;
+    ulid: string;
     name: string;
     email: string;
     roles: string[];
@@ -33,8 +34,8 @@ const roleLabel: Record<string, string> = {
     fleet_ops: 'Fleet ops',
 };
 
-function impersonate(id: number) {
-    router.post(route('staff.impersonate', id));
+function impersonate(ulid: string) {
+    router.post(route('staff.impersonate', ulid));
 }
 </script>
 
@@ -108,7 +109,7 @@ function impersonate(id: number) {
                                     v-if="u.can_impersonate"
                                     type="button"
                                     class="inline-flex items-center gap-1.5 rounded-full bg-foreground px-3.5 py-1.5 text-xs font-medium text-background transition-opacity hover:opacity-90"
-                                    @click="impersonate(u.id)"
+                                    @click="impersonate(u.ulid)"
                                 >
                                     <Eye class="size-3.5" />
                                     Sign in as

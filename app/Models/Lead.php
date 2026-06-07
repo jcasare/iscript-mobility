@@ -16,6 +16,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
+ * @property string $ulid
  * @property string $name
  * @property string|null $email
  * @property string $phone
@@ -41,7 +42,7 @@ use Illuminate\Support\Carbon;
 class Lead extends Model
 {
     /** @use HasFactory<LeadFactory> */
-    use HasFactory;
+    use \App\Models\Concerns\HasUlid, HasFactory;
 
     /** In-memory only; consumed by LeadObserver when status changes. */
     public ?string $statusChangeReason = null;

@@ -47,7 +47,7 @@ const form = useForm({
 });
 
 function submit() {
-    form.post(route('vehicles.update', props.vehicle.id));
+    form.post(route('vehicles.update', props.vehicle.ulid));
 }
 </script>
 
@@ -58,7 +58,7 @@ function submit() {
         <div class="flex h-full flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8">
             <header>
                 <Link
-                    :href="route('vehicles.show', vehicle.id)"
+                    :href="route('vehicles.show', vehicle.ulid)"
                     class="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
                 >
                     <ChevronLeft class="size-3.5" />
@@ -71,7 +71,7 @@ function submit() {
                 <VehicleForm :form="form" :options="options" :vehicle="vehicle" />
                 <div class="mt-8 flex items-center justify-end gap-2 border-t border-border/40 pt-6">
                     <Link
-                        :href="route('vehicles.show', vehicle.id)"
+                        :href="route('vehicles.show', vehicle.ulid)"
                         class="rounded-full px-4 py-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                         >Cancel</Link
                     >

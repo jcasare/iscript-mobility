@@ -6,6 +6,7 @@ export type VehicleTransmission = 'automatic' | 'manual' | 'cvt' | 'single_speed
 
 export interface VehiclePhoto {
     id: number;
+    ulid: string;
     vehicle_id: number;
     disk: string;
     path: string;
@@ -18,6 +19,7 @@ export interface VehiclePhoto {
 
 export interface Vehicle {
     id: number;
+    ulid: string;
     slug: string;
     make: string;
     model: string;

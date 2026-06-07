@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasUlid;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
+ * @property string $ulid
  * @property int $vehicle_id
  * @property string $disk
  * @property string $path
@@ -21,6 +23,8 @@ use Illuminate\Support\Carbon;
  */
 class VehiclePhoto extends Model
 {
+    use HasUlid;
+
     protected $fillable = [
         'vehicle_id',
         'disk',

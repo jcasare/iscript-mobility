@@ -3,11 +3,14 @@
 namespace App\Models;
 
 use App\Enums\BugReportStatus;
+use App\Models\Concerns\HasUlid;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class BugReport extends Model
 {
+    use HasUlid;
+
     protected $fillable = [
         'reporter_id',
         'url',

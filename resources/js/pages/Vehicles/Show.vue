@@ -48,7 +48,7 @@ function onFiles(e: Event) {
     const target = e.target as HTMLInputElement;
     photoForm.photos = Array.from(target.files ?? []);
     if (photoForm.photos.length) {
-        photoForm.post(route('vehicles.photos.store', props.vehicle.id), {
+        photoForm.post(route('vehicles.photos.store', props.vehicle.ulid), {
             forceFormData: true,
             preserveScroll: true,
             onFinish: () => {
@@ -61,16 +61,16 @@ function onFiles(e: Event) {
 
 function destroyPhoto(photoId: number) {
     if (!confirm('Remove this photo?')) return;
-    router.delete(route('vehicles.photos.destroy', [props.vehicle.id, photoId]), { preserveScroll: true });
+    router.delete(route('vehicles.photos.destroy', [props.vehicle.ulid, photoId]), { preserveScroll: true });
 }
 
 function makePrimary(photoId: number) {
-    router.post(route('vehicles.photos.primary', [props.vehicle.id, photoId]), {}, { preserveScroll: true });
+    router.post(route('vehicles.photos.primary', [props.vehicle.ulid, photoId]), {}, { preserveScroll: true });
 }
 
 function submitDuplicate() {
     duplicateForm.count = duplicateCount.value;
-    duplicateForm.post(route('vehicles.duplicate', props.vehicle.id), {
+    duplicateForm.post(route('vehicles.duplicate', props.vehicle.ulid), {
         onFinish: () => {
             showDuplicate.value = false;
         },
@@ -79,7 +79,7 @@ function submitDuplicate() {
 
 function destroyVehicle() {
     if (!confirm(`Delete ${props.vehicle.display_name}? This cannot be undone.`)) return;
-    router.delete(route('vehicles.destroy', props.vehicle.id));
+    router.delete(route('vehicles.destroy', props.vehicle.ulid));
 }
 </script>
 
@@ -117,7 +117,7 @@ function destroyVehicle() {
                         Duplicate
                     </button>
                     <Link
-                        :href="route('vehicles.edit', vehicle.id)"
+                        :href="route('vehicles.edit', vehicle.ulid)"
                         class="inline-flex items-center gap-1.5 rounded-full bg-foreground/5 px-3.5 py-2 text-xs font-medium text-foreground transition-colors hover:bg-foreground/10"
                     >
                         <Pencil class="size-3.5" />

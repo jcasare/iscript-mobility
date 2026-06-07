@@ -50,7 +50,7 @@ const props = defineProps<Props>();
 const breadcrumbs = computed<BreadcrumbItemType[]>(() => [
     { title: 'Dashboard', href: '/dashboard' },
     { title: 'Leads', href: '/leads' },
-    { title: props.lead.name, href: route('leads.show', props.lead.id) },
+    { title: props.lead.name, href: route('leads.show', props.lead.ulid) },
 ]);
 
 const isTerminal = computed(() => props.nextAllowed.length === 0);
@@ -75,7 +75,7 @@ function cancelTransition() {
 
 function submitTransition() {
     if (!transitionForm.status) return;
-    transitionForm.post(route('leads.status', props.lead.id), {
+    transitionForm.post(route('leads.status', props.lead.ulid), {
         preserveScroll: true,
         onSuccess: () => {
             selectedTransition.value = null;

@@ -453,7 +453,7 @@ const rangeKey = computed(() => `${live.range.value}:${live.range.from}:${live.r
                         :transition="{ duration: 0.5, delay: 0.55 + i * 0.06, ease: [0.22, 1, 0.36, 1] }"
                     >
                         <Link
-                            :href="route('leads.show', lead.id)"
+                            :href="route('leads.show', lead.ulid)"
                             class="group flex flex-wrap items-center gap-3 py-3.5 transition-colors hover:bg-muted/40 sm:gap-4 sm:px-1"
                         >
                             <span class="grid size-9 shrink-0 place-items-center rounded-full bg-muted text-xs font-medium uppercase text-foreground">

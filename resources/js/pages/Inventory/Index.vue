@@ -37,7 +37,7 @@ function push() {
 
 function primaryPhoto(v: Vehicle): string | null {
     const photo = v.photos?.find((p) => p.is_primary) ?? v.photos?.[0];
-    return photo ? route('vehicle-photos.view', photo.id) : null;
+    return photo ? route('vehicle-photos.view', photo.ulid) : null;
 }
 
 function fuelLabel(value: string | null): string {

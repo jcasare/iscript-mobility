@@ -130,6 +130,7 @@ class DashboardController extends Controller
             ->get()
             ->map(fn (Lead $lead) => [
                 'id' => $lead->id,
+                'ulid' => $lead->ulid,
                 'name' => $lead->name,
                 'phone' => $lead->phone,
                 'lead_type' => $lead->lead_type->value,
