@@ -5,6 +5,7 @@ use App\Http\Controllers\BugReportController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LeadController;
 use App\Http\Controllers\PublicInventoryController;
+use App\Http\Controllers\RoleController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\VehicleController;
 use Illuminate\Support\Facades\Route;
@@ -109,8 +110,8 @@ Route::middleware(['auth', 'verified', 'permission:vehicles.manage'])
 // /staff/roles wins the route match before /staff/{user:ulid}.
 Route::middleware(['auth', 'verified', 'permission:roles.manage'])
     ->group(function () {
-        Route::get('staff/roles', [\App\Http\Controllers\RoleController::class, 'index'])->name('roles.index');
-        Route::post('staff/roles/{role:name}/permissions', [\App\Http\Controllers\RoleController::class, 'update'])
+        Route::get('staff/roles', [RoleController::class, 'index'])->name('roles.index');
+        Route::post('staff/roles/{role:name}/permissions', [RoleController::class, 'update'])
             ->name('roles.update');
     });
 
