@@ -36,8 +36,8 @@ const duplicateForm = useForm({ count: 1 });
 const photoForm = useForm({ photos: [] as File[] });
 const fileInput = ref<HTMLInputElement | null>(null);
 
-function photoUrl(id: number): string {
-    return route('vehicle-photos.view', id);
+function photoUrl(ulid: string): string {
+    return route('vehicle-photos.view', ulid);
 }
 
 function pickFiles() {
@@ -59,13 +59,13 @@ function onFiles(e: Event) {
     }
 }
 
-function destroyPhoto(photoId: number) {
+function destroyPhoto(photoUlid: string) {
     if (!confirm('Remove this photo?')) return;
-    router.delete(route('vehicles.photos.destroy', [props.vehicle.ulid, photoId]), { preserveScroll: true });
+    router.delete(route('vehicles.photos.destroy', [props.vehicle.ulid, photoUlid]), { preserveScroll: true });
 }
 
-function makePrimary(photoId: number) {
-    router.post(route('vehicles.photos.primary', [props.vehicle.ulid, photoId]), {}, { preserveScroll: true });
+function makePrimary(photoUlid: string) {
+    router.post(route('vehicles.photos.primary', [props.vehicle.ulid, photoUlid]), {}, { preserveScroll: true });
 }
 
 function submitDuplicate() {
@@ -141,7 +141,7 @@ function destroyVehicle() {
                     <div v-if="vehicle.photos && vehicle.photos.length" class="space-y-3">
                         <div class="aspect-[16/10] overflow-hidden rounded-2xl bg-muted">
                             <img
-                                :src="photoUrl(vehicle.photos[activeImage].id)"
+                                :src="photoUrl(vehicle.photos[activeImage].ulid)"
                                 :alt="vehicle.photos[activeImage].alt_text ?? vehicle.display_name"
                                 class="size-full object-cover"
                             />
@@ -155,7 +155,7 @@ function destroyVehicle() {
                                 :class="i === activeImage ? 'ring-brand' : 'ring-transparent hover:ring-border'"
                                 @click="activeImage = i"
                             >
-                                <img :src="photoUrl(p.id)" :alt="p.alt_text ?? ''" class="size-full object-cover" loading="lazy" />
+                                <img :src="photoUrl(p.ulid)" :alt="p.alt_text ?? ''" class="size-full object-cover" loading="lazy" />
                                 <span v-if="p.is_primary" class="absolute right-0.5 top-0.5 rounded-full bg-brand p-0.5 text-brand-foreground">
                                     <Star class="size-2.5" />
                                 </span>
@@ -173,7 +173,7 @@ function destroyVehicle() {
                                 v-if="!vehicle.photos[activeImage].is_primary"
                                 type="button"
                                 class="inline-flex items-center gap-1 rounded-full bg-foreground/5 px-2 py-1 transition-colors hover:bg-foreground/10"
-                                @click="makePrimary(vehicle.photos[activeImage].id)"
+                                @click="makePrimary(vehicle.photos[activeImage].ulid)"
                             >
                                 <Star class="size-3" />
                                 Make primary
@@ -181,7 +181,7 @@ function destroyVehicle() {
                             <button
                                 type="button"
                                 class="inline-flex items-center gap-1 rounded-full bg-foreground/5 px-2 py-1 transition-colors hover:bg-destructive/10 hover:text-destructive"
-                                @click="destroyPhoto(vehicle.photos[activeImage].id)"
+                                @click="destroyPhoto(vehicle.photos[activeImage].ulid)"
                             >
                                 <X class="size-3" />
                                 Remove

@@ -9,8 +9,8 @@ import { ref } from 'vue';
 defineProps<{ vehicle: Vehicle }>();
 const activeImage = ref(0);
 
-function photoUrl(id: number): string {
-    return route('vehicle-photos.view', id);
+function photoUrl(ulid: string): string {
+    return route('vehicle-photos.view', ulid);
 }
 </script>
 
@@ -29,7 +29,7 @@ function photoUrl(id: number): string {
                     <div class="aspect-[16/10] overflow-hidden rounded-3xl bg-muted">
                         <img
                             v-if="vehicle.photos && vehicle.photos.length"
-                            :src="photoUrl(vehicle.photos[activeImage].id)"
+                            :src="photoUrl(vehicle.photos[activeImage].ulid)"
                             :alt="vehicle.photos[activeImage].alt_text ?? vehicle.display_name"
                             class="size-full object-cover"
                         />
@@ -43,7 +43,7 @@ function photoUrl(id: number): string {
                             :class="i === activeImage ? 'ring-brand' : 'ring-transparent hover:ring-border'"
                             @click="activeImage = i"
                         >
-                            <img :src="photoUrl(p.id)" :alt="p.alt_text ?? ''" class="size-full object-cover" loading="lazy" />
+                            <img :src="photoUrl(p.ulid)" :alt="p.alt_text ?? ''" class="size-full object-cover" loading="lazy" />
                         </button>
                     </div>
                 </article>
