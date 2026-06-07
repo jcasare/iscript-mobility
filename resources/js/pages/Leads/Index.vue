@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import StatusPill from '@/components/StatusPill.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { canWriteLeads } from '@/lib/permissions';
 import { relativeTime } from '@/lib/relativeTime';
-import type { BreadcrumbItemType } from '@/types';
+import type { BreadcrumbItemType, SharedData } from '@/types';
 import type { Lead, LeadFilters, Option, Paginator } from '@/types/lead';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, ChevronsUpDown, Inbox, Plus, Search, X } from 'lucide-vue-next';
 import { computed, reactive, watch } from 'vue';
 
@@ -21,6 +22,9 @@ const breadcrumbs: BreadcrumbItemType[] = [
     { title: 'Dashboard', href: '/dashboard' },
     { title: 'Leads', href: '/leads' },
 ];
+
+const page = usePage<SharedData>();
+const canCreate = canWriteLeads(page.props.auth?.user);
 
 const local = reactive<LeadFilters>({
     status: props.filters.status ?? '',
@@ -102,6 +106,7 @@ function pageNumberFromLabel(label: string): string {
                     </p>
                 </div>
                 <Link
+                    v-if="canCreate"
                     :href="route('leads.create')"
                     class="group inline-flex items-center gap-2 rounded-full bg-brand px-4 py-2.5 text-sm font-medium text-brand-foreground transition-transform hover:translate-y-[-1px]"
                 >
@@ -289,6 +294,7 @@ function pageNumberFromLabel(label: string): string {
                         Clear filters
                     </button>
                     <Link
+                        v-if="canCreate"
                         :href="route('leads.create')"
                         class="inline-flex items-center gap-1.5 rounded-full bg-foreground px-4 py-2 text-xs font-medium text-background transition-opacity hover:opacity-90"
                     >

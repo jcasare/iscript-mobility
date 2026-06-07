@@ -2,12 +2,13 @@
 import StatusPill from '@/components/StatusPill.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { formatMoney } from '@/lib/money';
+import { canWriteLeads } from '@/lib/permissions';
 import { fullDate, relativeTime } from '@/lib/relativeTime';
 import { statusVisual } from '@/lib/statusColors';
 import { cn } from '@/lib/utils';
-import type { BreadcrumbItemType } from '@/types';
+import type { BreadcrumbItemType, SharedData } from '@/types';
 import type { Lead, LeadStatus, Option } from '@/types/lead';
-import { Head, useForm } from '@inertiajs/vue3';
+import { Head, useForm, usePage } from '@inertiajs/vue3';
 import { Download, FileText, Mail, MapPin, Phone, ShieldCheck, User } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
@@ -54,6 +55,9 @@ const breadcrumbs = computed<BreadcrumbItemType[]>(() => [
 ]);
 
 const isTerminal = computed(() => props.nextAllowed.length === 0);
+
+const page = usePage<SharedData>();
+const canWrite = computed(() => canWriteLeads(page.props.auth?.user));
 
 const selectedTransition = ref<LeadStatus | null>(null);
 const transitionForm = useForm({
@@ -397,7 +401,7 @@ const statusOrderLabel: Record<LeadStatus, string> = {
                 </section>
 
                 <!-- Status / actions column -->
-                <aside class="space-y-6 lg:col-span-4">
+                <aside v-if="canWrite" class="space-y-6 lg:col-span-4">
                     <article class="rounded-3xl bg-muted/30 p-6">
                         <div class="flex items-center justify-between">
                             <h2 class="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Pipeline</h2>

@@ -50,7 +50,10 @@ class HandleInertiaRequests extends Middleware
             'quote' => ['message' => trim($message), 'author' => trim($author)],
             'auth' => [
                 'user' => $current ? array_merge($current->only(['id', 'name', 'email']), [
+                    'ulid' => $current->getAttribute('ulid'),
                     'roles' => $current->getRoleNames()->all(),
+                    'avatar_url' => $current->avatar_url,
+                    'initials' => $current->initials,
                 ]) : null,
             ],
             'impersonation' => [

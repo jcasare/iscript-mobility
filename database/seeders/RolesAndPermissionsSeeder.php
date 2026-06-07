@@ -15,6 +15,7 @@ class RolesAndPermissionsSeeder extends Seeder
         'agent',
         'finance',
         'fleet_ops',
+        'stakeholder',
     ];
 
     public function run(): void
