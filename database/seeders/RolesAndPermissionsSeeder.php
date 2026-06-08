@@ -32,8 +32,19 @@ class RolesAndPermissionsSeeder extends Seeder
         'leads.create',
         'leads.update_status',
         'leads.export',
+        'leads.convert',
         'vehicles.view',
         'vehicles.manage',
+        'customers.view',
+        'customers.manage',
+        'drivers.view',
+        'drivers.manage',
+        'contracts.view',
+        'contracts.manage',
+        'payments.view',
+        'payments.record',
+        'sales.view',
+        'sales.record',
         'staff.view',
         'staff.manage',
         'bug_reports.view',
@@ -61,48 +72,71 @@ class RolesAndPermissionsSeeder extends Seeder
         // not raw bulk export.
         'admin' => [
             'dashboard.view',
-            'leads.view', 'leads.create', 'leads.update_status',
+            'leads.view', 'leads.create', 'leads.update_status', 'leads.convert',
             'vehicles.view', 'vehicles.manage',
+            'customers.view', 'customers.manage',
+            'drivers.view', 'drivers.manage',
+            'contracts.view', 'contracts.manage',
+            'payments.view', 'payments.record',
+            'sales.view', 'sales.record',
             'staff.view', 'staff.manage',
             'bug_reports.view', 'bug_reports.manage',
         ],
 
-        // Pipeline owner. Drives leads through the funnel. No staff
-        // visibility (not needed to do the job) and no vehicle writes.
+        // Pipeline owner. Drives leads through the funnel + signs them
+        // off into contracts. Reads customers/drivers/contracts but
+        // doesn't record payments (that's finance's role).
         'manager' => [
             'dashboard.view',
-            'leads.view', 'leads.create', 'leads.update_status', 'leads.export',
+            'leads.view', 'leads.create', 'leads.update_status', 'leads.export', 'leads.convert',
             'vehicles.view',
+            'customers.view',
+            'drivers.view',
+            'contracts.view',
+            'sales.view',
         ],
 
         // Front-line intake. Creates leads and moves them early in the
-        // funnel. No exports, no vehicle writes, no staff visibility.
+        // funnel. Sees customer + driver lookups to verify identity, no
+        // contracts / payments.
         'agent' => [
             'dashboard.view',
             'leads.view', 'leads.create', 'leads.update_status',
             'vehicles.view',
+            'customers.view',
+            'drivers.view',
         ],
 
-        // Reads lead financial profile + price sheets, runs exports for
-        // accounting reports. Strictly read-only on the operational side.
+        // Accounting. Reads everything money-shaped + records payments.
+        // No write access on operational data.
         'finance' => [
             'dashboard.view',
             'leads.view', 'leads.export',
             'vehicles.view',
+            'customers.view',
+            'contracts.view',
+            'payments.view', 'payments.record',
+            'sales.view',
         ],
 
-        // Owns the physical fleet only. No lead visibility (PII is out
-        // of scope for this role).
+        // Owns the physical fleet + the drivers tied to each vehicle.
+        // No lead PII; sees contracts (read) to know who has which
+        // vehicle so they can dispatch / service.
         'fleet_ops' => [
             'dashboard.view',
             'vehicles.view', 'vehicles.manage',
+            'drivers.view',
+            'contracts.view',
         ],
 
-        // Executive / investor visibility. Pure read.
+        // Executive / investor visibility. Pure read across the value chain.
         'stakeholder' => [
             'dashboard.view',
             'leads.view',
             'vehicles.view',
+            'contracts.view',
+            'payments.view',
+            'sales.view',
         ],
     ];
 

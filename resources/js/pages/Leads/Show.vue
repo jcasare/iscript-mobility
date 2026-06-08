@@ -2,14 +2,14 @@
 import StatusPill from '@/components/StatusPill.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { formatMoney } from '@/lib/money';
-import { canWriteLeads } from '@/lib/permissions';
+import { can, canWriteLeads } from '@/lib/permissions';
 import { fullDate, relativeTime } from '@/lib/relativeTime';
 import { statusVisual } from '@/lib/statusColors';
 import { cn } from '@/lib/utils';
 import type { BreadcrumbItemType, SharedData } from '@/types';
 import type { Lead, LeadStatus, Option } from '@/types/lead';
-import { Head, useForm, usePage } from '@inertiajs/vue3';
-import { Download, FileText, Mail, MapPin, Phone, ShieldCheck, User } from 'lucide-vue-next';
+import { Head, router, useForm, usePage } from '@inertiajs/vue3';
+import { ArrowRight, ArrowUp, ChevronDown, Download, FileText, Loader2, Mail, MapPin, Phone, Search, ShieldCheck, User, X } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 interface LeadDocument {
@@ -41,9 +41,21 @@ interface DetailedLead extends Lead {
     guarantors: Guarantor[];
 }
 
+interface AssignableVehicle {
+    ulid: string;
+    label: string;
+    color: string | null;
+    vin: string | null;
+    registration_number: string | null;
+    price_minor: number | null;
+    work_and_pay_price_minor: number | null;
+    price_currency: string;
+}
+
 interface Props {
     lead: DetailedLead;
     nextAllowed: Option<LeadStatus>[];
+    assignableVehicles: AssignableVehicle[];
 }
 
 const props = defineProps<Props>();
@@ -58,8 +70,161 @@ const isTerminal = computed(() => props.nextAllowed.length === 0);
 
 const page = usePage<SharedData>();
 const canWrite = computed(() => canWriteLeads(page.props.auth?.user));
+const canConvert = computed(() => can(page.props.auth?.user, 'leads.convert'));
+
+const convertOpen = ref(false);
+const convertFrequency = ref<'weekly' | 'biweekly' | 'monthly'>('weekly');
+const convertAmountMajor = ref<number | null>(null);
+const convertDownpaymentMajor = ref<number | null>(null);
+const converting = ref(false);
+
+const FREQUENCY_DAYS: Record<'weekly' | 'biweekly' | 'monthly', number> = {
+    weekly: 7,
+    biweekly: 14,
+    monthly: 30,
+};
+
+const wpVehiclePrice = computed<number>(() => Number((props.lead as DetailedLead).vehicle?.work_and_pay_price_minor ?? 0));
+const wpLeadDownpayment = computed<number>(() => Number((props.lead as DetailedLead).downpayment_minor ?? 0));
+const wpDownpayment = computed<number>(() => {
+    if (convertDownpaymentMajor.value !== null && convertDownpaymentMajor.value >= 0) {
+        return Math.round(convertDownpaymentMajor.value * 100);
+    }
+    return wpLeadDownpayment.value;
+});
+const wpRemaining = computed<number>(() => Math.max(0, wpVehiclePrice.value - wpDownpayment.value));
+const wpCurrency = computed<string>(() => (props.lead as DetailedLead).vehicle?.currency_code ?? 'GHS');
+
+const wpDerivedCount = computed<number | null>(() => {
+    if (!convertAmountMajor.value || convertAmountMajor.value <= 0) return null;
+    const perMinor = Math.round(convertAmountMajor.value * 100);
+    if (perMinor <= 0) return null;
+    if (wpRemaining.value === 0) return 1;
+    return Math.min(520, Math.ceil(wpRemaining.value / perMinor));
+});
+
+const wpDerivedDurationLabel = computed<string | null>(() => {
+    const n = wpDerivedCount.value;
+    if (!n) return null;
+    const days = n * FREQUENCY_DAYS[convertFrequency.value];
+    const months = Math.max(1, Math.round(days / 30));
+    const monthLabel = `${months} ${months === 1 ? 'month' : 'months'}`;
+    if (days < 365) {
+        return monthLabel;
+    }
+    const years = (days / 365).toFixed(1).replace(/\.0$/, '');
+    return `${monthLabel} (~${years} ${years === '1' ? 'year' : 'years'})`;
+});
+
+const wpFinalDelta = computed<number | null>(() => {
+    const n = wpDerivedCount.value;
+    if (!n || !convertAmountMajor.value) return null;
+    const perMinor = Math.round(convertAmountMajor.value * 100);
+    const totalIfEven = perMinor * n;
+    return totalIfEven - wpRemaining.value;
+});
+
+const vehicleForm = useForm({ vehicle_ulid: '' });
+const vehicleQuery = ref('');
+const manuallyExpanded = ref<Set<string>>(new Set());
+
+interface VehicleGroup {
+    key: string;
+    label: string;
+    units: AssignableVehicle[];
+}
+
+const filteredVehicles = computed<AssignableVehicle[]>(() => {
+    const q = vehicleQuery.value.trim().toLowerCase();
+    if (!q) return props.assignableVehicles;
+    return props.assignableVehicles.filter((v) => {
+        const haystack = [v.label, v.color ?? '', v.vin ?? '', v.registration_number ?? ''].join(' ').toLowerCase();
+        return haystack.includes(q);
+    });
+});
+
+const vehicleGroups = computed<VehicleGroup[]>(() => {
+    const map = new Map<string, VehicleGroup>();
+    for (const v of filteredVehicles.value) {
+        if (!map.has(v.label)) map.set(v.label, { key: v.label, label: v.label, units: [] });
+        map.get(v.label)!.units.push(v);
+    }
+    return Array.from(map.values());
+});
+
+function isExpanded(group: VehicleGroup): boolean {
+    if (vehicleQuery.value.trim() !== '') return true;
+    if (manuallyExpanded.value.has(group.key)) return true;
+    return group.units.some((u) => u.ulid === vehicleForm.vehicle_ulid);
+}
+
+function toggleGroup(group: VehicleGroup) {
+    if (vehicleQuery.value.trim() !== '') return;
+    const next = new Set(manuallyExpanded.value);
+    if (next.has(group.key)) next.delete(group.key);
+    else next.add(group.key);
+    manuallyExpanded.value = next;
+}
+
+function pickVehicle(ulid: string) {
+    vehicleForm.vehicle_ulid = vehicleForm.vehicle_ulid === ulid ? '' : ulid;
+}
+
+function submitVehicle() {
+    if (!vehicleForm.vehicle_ulid) return;
+    vehicleForm.post(route('leads.assign-vehicle', props.lead.ulid), {
+        preserveScroll: true,
+        onSuccess: () => {
+            vehicleForm.reset();
+            vehicleQuery.value = '';
+        },
+    });
+}
+
+const unassigning = ref(false);
+
+function unassignVehicle() {
+    unassigning.value = true;
+    router.delete(route('leads.unassign-vehicle', props.lead.ulid), {
+        preserveScroll: true,
+        onFinish: () => {
+            unassigning.value = false;
+        },
+    });
+}
+
+function openConvert() {
+    if (props.lead.lead_type === 'work_and_pay') {
+        convertDownpaymentMajor.value = wpLeadDownpayment.value / 100;
+        convertOpen.value = true;
+    } else {
+        confirmConvert();
+    }
+}
+
+function confirmConvert() {
+    converting.value = true;
+    router.post(
+        route('leads.convert', props.lead.ulid),
+        props.lead.lead_type === 'work_and_pay'
+            ? {
+                  frequency: convertFrequency.value,
+                  installment_amount_major: convertAmountMajor.value ?? undefined,
+                  downpayment_major: convertDownpaymentMajor.value ?? undefined,
+              }
+            : {},
+        {
+            onFinish: () => {
+                converting.value = false;
+                convertOpen.value = false;
+            },
+        },
+    );
+}
 
 const selectedTransition = ref<LeadStatus | null>(null);
+
+// (convert dialog state declared above, near canConvert)
 const transitionForm = useForm({
     status: '' as LeadStatus | '',
     reason: '',
@@ -128,9 +293,31 @@ const incomeDisplay = computed(() => formatMoney(props.lead.monthly_income_minor
 
 const downpaymentDisplay = computed(() => formatMoney(props.lead.downpayment_minor, props.lead.downpayment_currency ?? 'GHS'));
 
+const showDownpaymentTopUp = ref(false);
+const downpaymentTopUpForm = useForm({ amount_major: 0 });
+
+function openDownpaymentTopUp() {
+    downpaymentTopUpForm.reset();
+    showDownpaymentTopUp.value = true;
+}
+
+function submitDownpaymentTopUp() {
+    downpaymentTopUpForm.post(route('leads.downpayment.top-up', props.lead.ulid), {
+        preserveScroll: true,
+        onSuccess: () => {
+            showDownpaymentTopUp.value = false;
+            downpaymentTopUpForm.reset();
+        },
+    });
+}
+
 const showStatusChanges = computed(() => props.lead.status_changes ?? []);
 
-const allStatuses: LeadStatus[] = ['new', 'contacted', 'interview', 'qualified', 'converted', 'rejected'];
+const transitionOptions = computed<LeadStatus[]>(() => {
+    const allowed = new Set<LeadStatus>(props.nextAllowed.map((o) => o.value));
+    allowed.add(props.lead.status);
+    return (['new', 'contacted', 'interview', 'qualified', 'rejected'] as LeadStatus[]).filter((s) => allowed.has(s));
+});
 
 const statusOrderLabel: Record<LeadStatus, string> = {
     new: 'New',
@@ -218,9 +405,22 @@ const statusOrderLabel: Record<LeadStatus, string> = {
                                 <dt class="text-xs text-muted-foreground">Monthly income</dt>
                                 <dd class="mt-1 font-medium tabular-nums text-foreground">{{ incomeDisplay }}</dd>
                             </div>
-                            <div v-if="lead.downpayment_minor">
+                            <div v-if="lead.downpayment_minor || (canConvert && lead.status !== 'converted')">
                                 <dt class="text-xs text-muted-foreground">Downpayment</dt>
-                                <dd class="mt-1 font-medium tabular-nums text-foreground">{{ downpaymentDisplay }}</dd>
+                                <dd class="mt-1 flex items-center gap-3">
+                                    <span class="text-lg font-medium tabular-nums text-foreground">
+                                        {{ lead.downpayment_minor ? downpaymentDisplay : '—' }}
+                                    </span>
+                                    <button
+                                        v-if="canConvert && lead.status !== 'converted'"
+                                        type="button"
+                                        class="inline-flex items-center gap-1 rounded-full bg-brand px-2.5 py-1 text-[11px] font-semibold text-brand-foreground shadow-sm transition-opacity hover:opacity-90"
+                                        @click="openDownpaymentTopUp"
+                                    >
+                                        <ArrowUp class="size-3" />
+                                        Top up
+                                    </button>
+                                </dd>
                             </div>
                             <div v-if="lead.emergency_contact_name">
                                 <dt class="text-xs text-muted-foreground">Emergency contact</dt>
@@ -266,14 +466,14 @@ const statusOrderLabel: Record<LeadStatus, string> = {
                         <ul class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <li v-for="d in lead.documents" :key="d.id">
                                 <a
-                                    :href="route('lead-documents.view', d.id)"
+                                    :href="route('lead-documents.view', d.ulid)"
                                     target="_blank"
                                     rel="noopener"
                                     class="group block overflow-hidden rounded-2xl bg-background/60 transition-colors hover:bg-background"
                                 >
                                     <div v-if="isImage(d)" class="relative aspect-[4/3] overflow-hidden bg-muted/40">
                                         <img
-                                            :src="route('lead-documents.view', d.id)"
+                                            :src="route('lead-documents.view', d.ulid)"
                                             :alt="docTitle(d)"
                                             class="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                                             loading="lazy"
@@ -292,7 +492,7 @@ const statusOrderLabel: Record<LeadStatus, string> = {
                                             </p>
                                         </div>
                                         <a
-                                            :href="route('lead-documents.download', d.id)"
+                                            :href="route('lead-documents.download', d.ulid)"
                                             class="inline-flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                                             :aria-label="`Download ${docTitle(d)}`"
                                             @click.stop
@@ -359,14 +559,14 @@ const statusOrderLabel: Record<LeadStatus, string> = {
                             <ul class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                                 <li v-for="d in g.documents" :key="d.id">
                                     <a
-                                        :href="route('guarantor-documents.view', d.id)"
+                                        :href="route('guarantor-documents.view', d.ulid)"
                                         target="_blank"
                                         rel="noopener"
                                         class="group block overflow-hidden rounded-2xl bg-background/60 transition-colors hover:bg-background"
                                     >
                                         <div v-if="isImage(d)" class="relative aspect-[4/3] overflow-hidden bg-muted/40">
                                             <img
-                                                :src="route('guarantor-documents.view', d.id)"
+                                                :src="route('guarantor-documents.view', d.ulid)"
                                                 :alt="docTitle(d)"
                                                 class="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                                                 loading="lazy"
@@ -385,7 +585,7 @@ const statusOrderLabel: Record<LeadStatus, string> = {
                                                 </p>
                                             </div>
                                             <a
-                                                :href="route('guarantor-documents.download', d.id)"
+                                                :href="route('guarantor-documents.download', d.ulid)"
                                                 class="inline-flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                                                 :aria-label="`Download ${docTitle(d)}`"
                                                 @click.stop
@@ -402,6 +602,156 @@ const statusOrderLabel: Record<LeadStatus, string> = {
 
                 <!-- Status / actions column -->
                 <aside v-if="canWrite" class="space-y-6 lg:col-span-4">
+                    <article v-if="canConvert && lead.status !== 'converted'" class="space-y-3 rounded-3xl bg-brand/5 p-6 ring-1 ring-brand/30">
+                        <div>
+                            <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-brand">Convert lead</p>
+                            <p class="mt-1.5 text-sm text-foreground">
+                                {{
+                                    lead.lead_type === 'work_and_pay'
+                                        ? 'Sign this driver into a Work & Pay contract.'
+                                        : lead.lead_type === 'buyer'
+                                          ? 'Close as an outright sale.'
+                                          : lead.lead_type === 'renter'
+                                            ? 'Spin up a rental agreement.'
+                                            : 'Register as a fleet customer.'
+                                }}
+                            </p>
+                        </div>
+
+                        <form
+                            v-if="!lead.vehicle_id"
+                            class="space-y-3 border-t border-brand/20 pt-3"
+                            @submit.prevent="submitVehicle"
+                        >
+                            <div class="flex items-baseline justify-between gap-2">
+                                <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                                    Assign vehicle
+                                </p>
+                                <p class="text-[10px] tabular-nums text-muted-foreground">
+                                    {{ filteredVehicles.length }} / {{ assignableVehicles.length }}
+                                </p>
+                            </div>
+
+                            <p v-if="assignableVehicles.length === 0" class="text-[11px] text-muted-foreground">
+                                No available vehicles in inventory. Add one in Inventory.
+                            </p>
+
+                            <template v-else>
+                                <div class="relative">
+                                    <Search class="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                                    <input
+                                        v-model="vehicleQuery"
+                                        type="search"
+                                        placeholder="Search make, VIN, plate…"
+                                        class="block w-full rounded-full bg-background/80 py-2 pl-9 pr-3 text-xs text-foreground ring-1 ring-border/60 placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-brand/50"
+                                    />
+                                </div>
+
+                                <ul class="max-h-80 space-y-2 overflow-y-auto pr-1">
+                                    <li v-for="group in vehicleGroups" :key="group.key" class="rounded-2xl bg-background/60 ring-1 ring-border/40">
+                                        <button
+                                            type="button"
+                                            class="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left"
+                                            @click="toggleGroup(group)"
+                                        >
+                                            <div class="min-w-0">
+                                                <p class="truncate text-sm font-medium text-foreground">{{ group.label }}</p>
+                                                <p class="text-[10px] uppercase tracking-wider text-muted-foreground">
+                                                    {{ group.units.length }} {{ group.units.length === 1 ? 'unit' : 'units' }}
+                                                </p>
+                                            </div>
+                                            <ChevronDown
+                                                :class="cn('size-4 shrink-0 text-muted-foreground transition-transform', isExpanded(group) && 'rotate-180')"
+                                            />
+                                        </button>
+
+                                        <ul v-if="isExpanded(group)" class="space-y-1.5 border-t border-border/40 p-2">
+                                            <li v-for="v in group.units" :key="v.ulid">
+                                                <button
+                                                    type="button"
+                                                    :class="
+                                                        cn(
+                                                            'block w-full cursor-pointer rounded-xl border bg-background/80 p-2.5 text-left transition-all',
+                                                            vehicleForm.vehicle_ulid === v.ulid
+                                                                ? 'border-brand ring-2 ring-brand/40'
+                                                                : 'border-border/60 hover:border-foreground/40',
+                                                        )
+                                                    "
+                                                    @click="pickVehicle(v.ulid)"
+                                                >
+                                                    <div class="flex items-start justify-between gap-2">
+                                                        <div class="min-w-0 space-y-0.5">
+                                                            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[11px] font-mono text-foreground">
+                                                                <span v-if="v.vin">{{ v.vin }}</span>
+                                                                <span v-if="v.registration_number" class="text-muted-foreground">{{ v.registration_number }}</span>
+                                                                <span v-if="!v.vin && !v.registration_number" class="italic text-muted-foreground">No VIN / plate</span>
+                                                            </div>
+                                                            <p v-if="v.color" class="text-[11px] text-muted-foreground">{{ v.color }}</p>
+                                                        </div>
+                                                        <div class="shrink-0 text-right">
+                                                            <p v-if="v.work_and_pay_price_minor !== null" class="text-[11px] font-medium tabular-nums text-foreground">
+                                                                {{ formatMoney(v.work_and_pay_price_minor, v.price_currency) }}
+                                                            </p>
+                                                            <p class="text-[9px] uppercase tracking-wider text-muted-foreground">W&amp;P</p>
+                                                        </div>
+                                                    </div>
+                                                </button>
+                                            </li>
+                                        </ul>
+                                    </li>
+                                    <li v-if="vehicleGroups.length === 0" class="rounded-2xl bg-background/40 px-3 py-4 text-center text-[11px] text-muted-foreground">
+                                        No matches.
+                                    </li>
+                                </ul>
+                            </template>
+
+                            <p v-if="vehicleForm.errors.vehicle_ulid" class="text-[11px] text-destructive">
+                                {{ vehicleForm.errors.vehicle_ulid }}
+                            </p>
+
+                            <button
+                                type="submit"
+                                :disabled="!vehicleForm.vehicle_ulid || vehicleForm.processing"
+                                class="inline-flex items-center gap-1.5 rounded-full bg-foreground px-3.5 py-1.5 text-xs font-medium text-background transition-opacity hover:opacity-90 disabled:opacity-40"
+                            >
+                                Assign
+                            </button>
+                        </form>
+
+                        <div v-if="lead.vehicle_id && lead.vehicle" class="space-y-2 border-t border-brand/20 pt-3">
+                            <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Assigned vehicle</p>
+                            <div class="rounded-2xl bg-background/80 p-3 ring-1 ring-border/60">
+                                <p class="text-sm font-medium text-foreground">
+                                    {{ lead.vehicle.year_made }} {{ lead.vehicle.make }} {{ lead.vehicle.model }}
+                                    <span v-if="lead.vehicle.trim" class="text-muted-foreground">{{ lead.vehicle.trim }}</span>
+                                </p>
+                                <div class="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] font-mono text-muted-foreground">
+                                    <span v-if="lead.vehicle.vin">VIN {{ lead.vehicle.vin }}</span>
+                                    <span v-if="lead.vehicle.registration_number">{{ lead.vehicle.registration_number }}</span>
+                                </div>
+                            </div>
+                            <button
+                                type="button"
+                                :disabled="unassigning"
+                                class="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground transition-colors hover:text-destructive disabled:opacity-40"
+                                @click="unassignVehicle"
+                            >
+                                <X class="size-3" />
+                                {{ unassigning ? 'Unassigning…' : 'Unassign or change' }}
+                            </button>
+                        </div>
+
+                        <button
+                            type="button"
+                            :disabled="!lead.vehicle_id || convertOpen"
+                            class="inline-flex items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-xs font-medium text-brand-foreground transition-opacity hover:opacity-90 disabled:opacity-40"
+                            @click="openConvert"
+                        >
+                            <ArrowRight class="size-3.5" />
+                            Convert
+                        </button>
+                    </article>
+
                     <article class="rounded-3xl bg-muted/30 p-6">
                         <div class="flex items-center justify-between">
                             <h2 class="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Pipeline</h2>
@@ -416,7 +766,7 @@ const statusOrderLabel: Record<LeadStatus, string> = {
                         <p class="mt-6 text-xs text-muted-foreground">Move to</p>
                         <div class="mt-3 flex flex-wrap gap-1.5">
                             <button
-                                v-for="s in allStatuses"
+                                v-for="s in transitionOptions"
                                 :key="s"
                                 type="button"
                                 :disabled="s === lead.status"
@@ -518,5 +868,199 @@ const statusOrderLabel: Record<LeadStatus, string> = {
                 </ol>
             </section>
         </div>
+
+        <!-- Convert dialog (W&P) -->
+        <transition
+            enter-active-class="transition duration-150"
+            enter-from-class="opacity-0"
+            enter-to-class="opacity-100"
+            leave-active-class="transition duration-100"
+            leave-from-class="opacity-100"
+            leave-to-class="opacity-0"
+        >
+            <div
+                v-if="convertOpen"
+                class="fixed inset-0 z-50 flex items-center justify-center bg-foreground/40 p-4 backdrop-blur-sm"
+                @click.self="convertOpen = false"
+            >
+                <div class="w-full max-w-md rounded-3xl bg-card p-6 ring-1 ring-border/60 sm:p-7">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Work & Pay conversion</p>
+                            <h2 class="mt-1 text-xl font-medium tracking-tight text-foreground">Set the installment plan</h2>
+                            <p class="mt-1 text-xs text-muted-foreground">
+                                A contract + payment schedule will be created and the vehicle reassigned to this driver.
+                            </p>
+                        </div>
+                        <button
+                            type="button"
+                            class="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                            @click="convertOpen = false"
+                        >
+                            <X class="size-4" />
+                        </button>
+                    </div>
+
+                    <div class="mt-6 space-y-4">
+                        <div class="rounded-2xl bg-muted/40 p-4">
+                            <div class="flex items-baseline justify-between text-xs text-muted-foreground">
+                                <span>Work &amp; Pay price</span>
+                                <span class="font-medium tabular-nums text-foreground">{{ formatMoney(wpVehiclePrice, wpCurrency) }}</span>
+                            </div>
+                            <div class="mt-2 flex items-center justify-between gap-3 text-xs">
+                                <span class="text-muted-foreground">Downpayment received</span>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-muted-foreground">{{ wpCurrency }}</span>
+                                    <input
+                                        v-model.number="convertDownpaymentMajor"
+                                        type="number"
+                                        min="0"
+                                        step="1"
+                                        class="w-28 rounded-lg bg-background/80 px-2.5 py-1.5 text-right text-xs tabular-nums text-foreground ring-1 ring-border/60 focus:outline-none focus:ring-2 focus:ring-brand/40"
+                                    />
+                                </div>
+                            </div>
+                            <p v-if="(convertDownpaymentMajor ?? 0) * 100 !== wpLeadDownpayment" class="text-[10px] text-muted-foreground">
+                                On confirm, the lead's downpayment will be updated from {{ formatMoney(wpLeadDownpayment, wpCurrency) }} to this value.
+                            </p>
+                            <div class="mt-2 flex items-baseline justify-between border-t border-border/40 pt-2 text-xs">
+                                <span class="font-medium text-foreground">Balance to amortize</span>
+                                <span class="font-medium tabular-nums text-foreground">{{ formatMoney(wpRemaining, wpCurrency) }}</span>
+                            </div>
+                        </div>
+
+                        <label class="block space-y-1.5">
+                            <span class="text-xs font-medium text-foreground">Frequency</span>
+                            <select v-model="convertFrequency" class="block w-full rounded-xl bg-muted/40 px-4 py-3 text-sm text-foreground">
+                                <option value="weekly">Weekly</option>
+                                <option value="biweekly">Every two weeks</option>
+                                <option value="monthly">Monthly</option>
+                            </select>
+                        </label>
+
+                        <label class="block space-y-1.5">
+                            <span class="text-xs font-medium text-foreground">Amount per installment ({{ wpCurrency }})</span>
+                            <input
+                                v-model.number="convertAmountMajor"
+                                type="number"
+                                min="1"
+                                step="1"
+                                placeholder="e.g. 500"
+                                class="block w-full rounded-xl bg-muted/40 px-4 py-3 text-sm tabular-nums text-foreground placeholder:text-muted-foreground/60"
+                            />
+                            <p class="text-[11px] text-muted-foreground">What the driver pays at each {{ convertFrequency }} touchpoint. We derive the count.</p>
+                        </label>
+
+                        <div v-if="wpDerivedCount" class="rounded-2xl bg-brand/10 p-4 ring-1 ring-brand/20">
+                            <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-brand">Projected schedule</p>
+                            <div class="mt-2 grid grid-cols-2 gap-3 text-xs">
+                                <div>
+                                    <p class="text-muted-foreground">Installments</p>
+                                    <p class="mt-0.5 text-base font-medium tabular-nums text-foreground">{{ wpDerivedCount }}</p>
+                                </div>
+                                <div>
+                                    <p class="text-muted-foreground">Duration</p>
+                                    <p class="mt-0.5 text-base font-medium tabular-nums text-foreground">{{ wpDerivedDurationLabel }}</p>
+                                </div>
+                            </div>
+                            <p v-if="wpFinalDelta !== null && wpFinalDelta > 0" class="mt-3 text-[11px] text-muted-foreground">
+                                The last payment will be smaller by {{ formatMoney(wpFinalDelta, wpCurrency) }} to settle the balance exactly.
+                            </p>
+                        </div>
+                        <p v-else-if="convertAmountMajor !== null && convertAmountMajor <= 0" class="text-[11px] text-destructive">
+                            Enter an amount greater than zero.
+                        </p>
+                    </div>
+
+                    <div class="mt-6 flex items-center justify-end gap-2 border-t border-border/40 pt-5">
+                        <button
+                            type="button"
+                            class="rounded-full px-3 py-1.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
+                            @click="convertOpen = false"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            type="button"
+                            :disabled="converting || !wpDerivedCount"
+                            class="inline-flex items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-xs font-medium text-brand-foreground transition-opacity hover:opacity-90 disabled:opacity-40"
+                            @click="confirmConvert"
+                        >
+                            <Loader2 v-if="converting" class="size-3 animate-spin" />
+                            <ArrowRight v-else class="size-3.5" />
+                            Convert &amp; create contract
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </transition>
+
+        <transition
+            enter-active-class="transition duration-150"
+            enter-from-class="opacity-0"
+            enter-to-class="opacity-100"
+            leave-active-class="transition duration-100"
+            leave-from-class="opacity-100"
+            leave-to-class="opacity-0"
+        >
+            <div
+                v-if="showDownpaymentTopUp"
+                class="fixed inset-0 z-50 flex items-center justify-center bg-foreground/40 p-4 backdrop-blur-sm"
+                @click.self="showDownpaymentTopUp = false"
+            >
+                <div class="w-full max-w-sm rounded-3xl bg-card p-6 ring-1 ring-border/60 sm:p-7">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Downpayment</p>
+                            <h2 class="mt-1 text-xl font-medium tracking-tight text-foreground">Record top-up</h2>
+                            <p class="mt-1 text-xs text-muted-foreground">
+                                Adds to the recorded downpayment. Current: {{ downpaymentDisplay }}.
+                            </p>
+                        </div>
+                        <button
+                            type="button"
+                            class="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+                            @click="showDownpaymentTopUp = false"
+                        >
+                            <X class="size-4" />
+                        </button>
+                    </div>
+
+                    <form class="mt-6 space-y-4" @submit.prevent="submitDownpaymentTopUp">
+                        <label class="block space-y-1.5">
+                            <span class="text-xs font-medium text-foreground">Amount ({{ lead.downpayment_currency ?? lead.monthly_income_currency ?? 'GHS' }})</span>
+                            <input
+                                v-model.number="downpaymentTopUpForm.amount_major"
+                                type="number"
+                                min="1"
+                                step="1"
+                                class="block w-full rounded-xl bg-muted/40 px-4 py-3 text-sm tabular-nums text-foreground placeholder:text-muted-foreground/60"
+                            />
+                            <p v-if="downpaymentTopUpForm.errors.amount_major" class="text-xs text-destructive">
+                                {{ downpaymentTopUpForm.errors.amount_major }}
+                            </p>
+                        </label>
+
+                        <div class="flex items-center justify-end gap-2 border-t border-border/40 pt-4">
+                            <button
+                                type="button"
+                                class="rounded-full px-3 py-1.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
+                                @click="showDownpaymentTopUp = false"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="submit"
+                                :disabled="downpaymentTopUpForm.processing || downpaymentTopUpForm.amount_major <= 0"
+                                class="inline-flex items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-xs font-medium text-brand-foreground hover:opacity-90 disabled:opacity-40"
+                            >
+                                <Loader2 v-if="downpaymentTopUpForm.processing" class="size-3 animate-spin" />
+                                Save top-up
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </transition>
     </AppLayout>
 </template>

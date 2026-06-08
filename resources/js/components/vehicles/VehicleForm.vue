@@ -67,12 +67,12 @@ function removeFeature(form: InertiaForm<FormShape>, i: number) {
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <label class="block space-y-1.5">
                     <span class="text-xs font-medium text-foreground">Make</span>
-                    <input v-model="form.make" type="text" placeholder="Changan" class="block w-full rounded-xl bg-muted/40 px-4 py-3 text-sm" />
+                    <input v-model="form.make" type="text" placeholder="Changan" class="block w-full rounded-xl bg-muted/40 px-4 py-3 text-foreground placeholder:text-muted-foreground/60 text-sm" />
                     <p v-if="form.errors.make" class="text-xs text-destructive">{{ form.errors.make }}</p>
                 </label>
                 <label class="block space-y-1.5">
                     <span class="text-xs font-medium text-foreground">Model</span>
-                    <input v-model="form.model" type="text" placeholder="Eado EV460" class="block w-full rounded-xl bg-muted/40 px-4 py-3 text-sm" />
+                    <input v-model="form.model" type="text" placeholder="Eado EV460" class="block w-full rounded-xl bg-muted/40 px-4 py-3 text-foreground placeholder:text-muted-foreground/60 text-sm" />
                     <p v-if="form.errors.model" class="text-xs text-destructive">{{ form.errors.model }}</p>
                 </label>
                 <label class="block space-y-1.5">
@@ -82,7 +82,7 @@ function removeFeature(form: InertiaForm<FormShape>, i: number) {
                         type="number"
                         min="1990"
                         max="2050"
-                        class="block w-full rounded-xl bg-muted/40 px-4 py-3 text-sm tabular-nums"
+                        class="block w-full rounded-xl bg-muted/40 px-4 py-3 text-foreground placeholder:text-muted-foreground/60 text-sm tabular-nums"
                     />
                     <p v-if="form.errors.year_made" class="text-xs text-destructive">{{ form.errors.year_made }}</p>
                 </label>
@@ -92,7 +92,7 @@ function removeFeature(form: InertiaForm<FormShape>, i: number) {
                         v-model="form.trim"
                         type="text"
                         placeholder="Premium, EV, etc."
-                        class="block w-full rounded-xl bg-muted/40 px-4 py-3 text-sm"
+                        class="block w-full rounded-xl bg-muted/40 px-4 py-3 text-foreground placeholder:text-muted-foreground/60 text-sm"
                     />
                 </label>
             </div>
@@ -107,7 +107,7 @@ function removeFeature(form: InertiaForm<FormShape>, i: number) {
                         v-model="form.vin"
                         type="text"
                         placeholder="17-char VIN"
-                        class="block w-full rounded-xl bg-muted/40 px-4 py-3 font-mono text-xs uppercase"
+                        class="block w-full rounded-xl bg-muted/40 px-4 py-3 text-foreground placeholder:text-muted-foreground/60 font-mono text-xs uppercase"
                     />
                     <p v-if="form.errors.vin" class="text-xs text-destructive">{{ form.errors.vin }}</p>
                 </label>
@@ -117,13 +117,13 @@ function removeFeature(form: InertiaForm<FormShape>, i: number) {
                         v-model="form.registration_number"
                         type="text"
                         placeholder="GR-0000-25"
-                        class="block w-full rounded-xl bg-muted/40 px-4 py-3 font-mono text-xs uppercase"
+                        class="block w-full rounded-xl bg-muted/40 px-4 py-3 text-foreground placeholder:text-muted-foreground/60 font-mono text-xs uppercase"
                     />
                     <p v-if="form.errors.registration_number" class="text-xs text-destructive">{{ form.errors.registration_number }}</p>
                 </label>
                 <label class="block space-y-1.5">
                     <span class="text-xs font-medium text-foreground">Color</span>
-                    <input v-model="form.color" type="text" placeholder="Pearl White" class="block w-full rounded-xl bg-muted/40 px-4 py-3 text-sm" />
+                    <input v-model="form.color" type="text" placeholder="Pearl White" class="block w-full rounded-xl bg-muted/40 px-4 py-3 text-foreground placeholder:text-muted-foreground/60 text-sm" />
                 </label>
                 <label class="block space-y-1.5">
                     <span class="text-xs font-medium text-foreground">Mileage (km)</span>
@@ -131,7 +131,7 @@ function removeFeature(form: InertiaForm<FormShape>, i: number) {
                         v-model.number="form.mileage_km"
                         type="number"
                         min="0"
-                        class="block w-full rounded-xl bg-muted/40 px-4 py-3 text-sm tabular-nums"
+                        class="block w-full rounded-xl bg-muted/40 px-4 py-3 text-foreground placeholder:text-muted-foreground/60 text-sm tabular-nums"
                     />
                 </label>
             </div>
@@ -142,27 +142,27 @@ function removeFeature(form: InertiaForm<FormShape>, i: number) {
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <label class="block space-y-1.5">
                     <span class="text-xs font-medium text-foreground">Condition</span>
-                    <select v-model="form.condition" class="block w-full rounded-xl bg-muted/40 px-4 py-3 text-sm">
+                    <select v-model="form.condition" class="block w-full rounded-xl bg-muted/40 px-4 py-3 text-foreground placeholder:text-muted-foreground/60 text-sm">
                         <option v-for="o in options.conditions" :key="o.value" :value="o.value">{{ o.label }}</option>
                     </select>
                 </label>
                 <label class="block space-y-1.5">
                     <span class="text-xs font-medium text-foreground">Body</span>
-                    <select v-model="form.body_type" class="block w-full rounded-xl bg-muted/40 px-4 py-3 text-sm">
+                    <select v-model="form.body_type" class="block w-full rounded-xl bg-muted/40 px-4 py-3 text-foreground placeholder:text-muted-foreground/60 text-sm">
                         <option value="">—</option>
                         <option v-for="o in options.body_types" :key="o.value" :value="o.value">{{ o.label }}</option>
                     </select>
                 </label>
                 <label class="block space-y-1.5">
                     <span class="text-xs font-medium text-foreground">Fuel</span>
-                    <select v-model="form.fuel_type" class="block w-full rounded-xl bg-muted/40 px-4 py-3 text-sm">
+                    <select v-model="form.fuel_type" class="block w-full rounded-xl bg-muted/40 px-4 py-3 text-foreground placeholder:text-muted-foreground/60 text-sm">
                         <option value="">—</option>
                         <option v-for="o in options.fuel_types" :key="o.value" :value="o.value">{{ o.label }}</option>
                     </select>
                 </label>
                 <label class="block space-y-1.5">
                     <span class="text-xs font-medium text-foreground">Transmission</span>
-                    <select v-model="form.transmission" class="block w-full rounded-xl bg-muted/40 px-4 py-3 text-sm">
+                    <select v-model="form.transmission" class="block w-full rounded-xl bg-muted/40 px-4 py-3 text-foreground placeholder:text-muted-foreground/60 text-sm">
                         <option value="">—</option>
                         <option v-for="o in options.transmissions" :key="o.value" :value="o.value">{{ o.label }}</option>
                     </select>
@@ -174,12 +174,12 @@ function removeFeature(form: InertiaForm<FormShape>, i: number) {
                         type="number"
                         min="1"
                         max="50"
-                        class="block w-full rounded-xl bg-muted/40 px-4 py-3 text-sm tabular-nums"
+                        class="block w-full rounded-xl bg-muted/40 px-4 py-3 text-foreground placeholder:text-muted-foreground/60 text-sm tabular-nums"
                     />
                 </label>
                 <label class="block space-y-1.5">
                     <span class="text-xs font-medium text-foreground">Status</span>
-                    <select v-model="form.status" class="block w-full rounded-xl bg-muted/40 px-4 py-3 text-sm">
+                    <select v-model="form.status" class="block w-full rounded-xl bg-muted/40 px-4 py-3 text-foreground placeholder:text-muted-foreground/60 text-sm">
                         <option v-for="o in options.statuses" :key="o.value" :value="o.value">{{ o.label }}</option>
                     </select>
                 </label>
@@ -196,7 +196,7 @@ function removeFeature(form: InertiaForm<FormShape>, i: number) {
                         v-model="form.currency_code"
                         type="text"
                         maxlength="3"
-                        class="block w-full rounded-xl bg-muted/40 px-4 py-3 text-sm uppercase"
+                        class="block w-full rounded-xl bg-muted/40 px-4 py-3 text-foreground placeholder:text-muted-foreground/60 text-sm uppercase"
                     />
                 </label>
                 <label class="block space-y-1.5">
@@ -206,7 +206,7 @@ function removeFeature(form: InertiaForm<FormShape>, i: number) {
                         type="number"
                         min="0"
                         placeholder="21000000"
-                        class="block w-full rounded-xl bg-muted/40 px-4 py-3 text-sm tabular-nums"
+                        class="block w-full rounded-xl bg-muted/40 px-4 py-3 text-foreground placeholder:text-muted-foreground/60 text-sm tabular-nums"
                     />
                 </label>
                 <label class="block space-y-1.5">
@@ -216,7 +216,7 @@ function removeFeature(form: InertiaForm<FormShape>, i: number) {
                         type="number"
                         min="0"
                         placeholder="23600000"
-                        class="block w-full rounded-xl bg-muted/40 px-4 py-3 text-sm tabular-nums"
+                        class="block w-full rounded-xl bg-muted/40 px-4 py-3 text-foreground placeholder:text-muted-foreground/60 text-sm tabular-nums"
                     />
                 </label>
             </div>
@@ -228,7 +228,7 @@ function removeFeature(form: InertiaForm<FormShape>, i: number) {
                 v-model="form.description"
                 rows="4"
                 placeholder="One paragraph for the public catalog."
-                class="block w-full resize-none rounded-xl bg-muted/40 px-4 py-3 text-sm leading-relaxed"
+                class="block w-full resize-none rounded-xl bg-muted/40 px-4 py-3 text-foreground placeholder:text-muted-foreground/60 text-sm leading-relaxed"
             />
         </fieldset>
 
@@ -252,7 +252,7 @@ function removeFeature(form: InertiaForm<FormShape>, i: number) {
                     v-model="featureDraft"
                     type="text"
                     placeholder="Bluetooth, reverse camera, etc."
-                    class="block flex-1 rounded-xl bg-muted/40 px-4 py-2.5 text-sm"
+                    class="block flex-1 rounded-xl bg-muted/40 px-4 py-2.5 text-foreground placeholder:text-muted-foreground/60 text-sm"
                     @keydown.enter.prevent="addFeature(form)"
                 />
                 <button

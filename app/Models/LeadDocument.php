@@ -3,11 +3,14 @@
 namespace App\Models;
 
 use App\Enums\DocumentKind;
+use App\Models\Concerns\HasUlid;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class LeadDocument extends Model
 {
+    use HasUlid;
+
     protected $fillable = [
         'lead_id',
         'kind',

@@ -77,6 +77,7 @@ class RoleController extends Controller
                     ['value' => 'leads.create', 'label' => 'Create leads', 'description' => 'Add new leads from the internal form.'],
                     ['value' => 'leads.update_status', 'label' => 'Move leads through pipeline', 'description' => 'Change a lead\'s status with an audit entry.'],
                     ['value' => 'leads.export', 'label' => 'Export leads', 'description' => 'Bulk CSV export for reporting.'],
+                    ['value' => 'leads.convert', 'label' => 'Convert leads', 'description' => 'Assign a vehicle, run the conversion pipeline, set the contract terms.'],
                 ],
             ],
             [
@@ -86,6 +87,51 @@ class RoleController extends Controller
                 'items' => [
                     ['value' => 'vehicles.view', 'label' => 'View inventory', 'description' => 'See the internal vehicle list and detail pages.'],
                     ['value' => 'vehicles.manage', 'label' => 'Manage inventory', 'description' => 'Add, edit, duplicate, delete vehicles and their photos.'],
+                ],
+            ],
+            [
+                'group' => 'customers',
+                'label' => 'Customers',
+                'description' => 'Buyers, drivers, fleet partners. Identity + contact details.',
+                'items' => [
+                    ['value' => 'customers.view', 'label' => 'View customers', 'description' => 'See customer profiles and their linked contracts.'],
+                    ['value' => 'customers.manage', 'label' => 'Manage customers', 'description' => 'Edit or merge customer records.'],
+                ],
+            ],
+            [
+                'group' => 'drivers',
+                'label' => 'Drivers',
+                'description' => 'Work & Pay driver roster and KYC.',
+                'items' => [
+                    ['value' => 'drivers.view', 'label' => 'View drivers', 'description' => 'See active drivers and their assigned vehicles.'],
+                    ['value' => 'drivers.manage', 'label' => 'Manage drivers', 'description' => 'Edit driver details, status, emergency contacts.'],
+                ],
+            ],
+            [
+                'group' => 'contracts',
+                'label' => 'Contracts',
+                'description' => 'Work & Pay agreements, payment schedules, terms.',
+                'items' => [
+                    ['value' => 'contracts.view', 'label' => 'View contracts', 'description' => 'Browse contracts and inspect payment schedules.'],
+                    ['value' => 'contracts.manage', 'label' => 'Manage contracts', 'description' => 'Edit terms, defaults, cancel agreements.'],
+                ],
+            ],
+            [
+                'group' => 'payments',
+                'label' => 'Payments',
+                'description' => 'Money in. Touched by finance.',
+                'items' => [
+                    ['value' => 'payments.view', 'label' => 'View payments', 'description' => 'See the payment ledger across contracts.'],
+                    ['value' => 'payments.record', 'label' => 'Record payments', 'description' => 'Log installments, downpayment top-ups, ad-hoc payments.'],
+                ],
+            ],
+            [
+                'group' => 'sales',
+                'label' => 'Outright sales',
+                'description' => 'One-shot vehicle sales (not Work & Pay).',
+                'items' => [
+                    ['value' => 'sales.view', 'label' => 'View sales', 'description' => 'See the outright-sale register.'],
+                    ['value' => 'sales.record', 'label' => 'Record sales', 'description' => 'Close a sale and mark a vehicle as sold.'],
                 ],
             ],
             [

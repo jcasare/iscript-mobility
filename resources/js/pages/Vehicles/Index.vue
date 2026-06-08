@@ -157,7 +157,7 @@ function pageLabel(label: string): string {
                             <tr
                                 v-for="v in vehicles.data"
                                 :key="v.id"
-                                class="cursor-pointer transition-colors hover:bg-muted/40"
+                                class="cursor-pointer text-foreground transition-colors hover:bg-muted/40"
                                 @click="router.visit(route('vehicles.show', v.ulid))"
                             >
                                 <td class="px-5 py-3">

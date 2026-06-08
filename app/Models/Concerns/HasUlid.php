@@ -23,6 +23,13 @@ trait HasUlid
                 $model->setAttribute('ulid', (string) Str::ulid());
             }
         });
+
+        // replicate() copies all attributes by default, including ulid. A
+        // cloned model needs its own identity, so clear it here and let the
+        // creating hook above mint a fresh one on save.
+        static::replicating(function (Model $model): void {
+            $model->setAttribute('ulid', null);
+        });
     }
 
     public function getRouteKeyName(): string
