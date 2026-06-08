@@ -5,7 +5,7 @@ import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, Sid
 import { can } from '@/lib/permissions';
 import { type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
-import { Bug, Car, Inbox, LayoutGrid, ShieldCheck, Users } from 'lucide-vue-next';
+import { Bug, Car, FileText, Inbox, LayoutGrid, ShieldCheck, Users } from 'lucide-vue-next';
 import { computed } from 'vue';
 import AppLogo from './AppLogo.vue';
 
@@ -16,6 +16,7 @@ const workspaceNavItems = computed<NavItem[]>(() => {
     const items: NavItem[] = [];
     if (can(user.value, 'dashboard.view')) items.push({ title: 'Dashboard', href: '/dashboard', icon: LayoutGrid });
     if (can(user.value, 'leads.view')) items.push({ title: 'Leads', href: '/leads', icon: Inbox });
+    if (can(user.value, 'contracts.view')) items.push({ title: 'Contracts', href: '/contracts', icon: FileText });
     if (can(user.value, 'vehicles.view')) items.push({ title: 'Inventory', href: '/vehicles', icon: Car });
     return items;
 });

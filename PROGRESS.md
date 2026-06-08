@@ -131,6 +131,72 @@ iscript-mobility/
 
 ---
 
+## 2026-06-08 — Lead conversion pipeline + contracts + payments (feature/conversion-pipeline)
+
+Phase 2b. When a lead is converted, `LeadConversionService` branches on `lead_type` and creates the right downstream artifacts inside a single transaction.
+
+### Schema (one migration)
+
+- `customers` — individual or corporate. Optional `lead_id` link. Becomes the "account" once a lead converts.
+- `drivers` — Work & Pay drivers. `customer_id`, nullable `user_id` (for the future portal), license fields, emergency contact.
+- `contracts` — `type` (work_and_pay | outright | rental), totals in minor units, `frequency`, `installments`, `installment_amount_minor`, `status` (draft | active | completed | defaulted | cancelled). Reference is `WP-yymmdd-XXXXX`.
+- `payment_schedule_items` — one row per installment. `paid_amount_minor` running total + `status` enum.
+- `payments` — actual recorded payments with `method`, optional `schedule_item_id` link.
+- `vehicle_sales`, `rental_agreements`, `fleet_customers` — parent records for the non-W&P branches.
+- `leads.customer_id` foreign key.
+
+### Service
+
+`LeadConversionService::convert(Lead, User, options)` runs in a transaction:
+
+- **Work & Pay** — creates Customer + Driver, builds Contract from the vehicle's `work_and_pay_price_minor` minus downpayment, generates the full payment schedule using `ContractFrequency::daysBetween()`, flips vehicle status to `assigned`.
+- **Buyer (outright)** — creates Customer + `VehicleSale` from the vehicle's `price_minor`, flips vehicle to `sold`.
+- **Renter** — creates Customer + `RentalAgreement`, flips vehicle to `rented`.
+- **FleetCustomer** — creates Customer (corporate) + `FleetCustomer` record, vehicle untouched.
+
+Lead status becomes `converted` only after the artifact write succeeds (transactional).
+
+### Permissions (PoLP doctrine)
+
+New permissions added to `RolesAndPermissionsSeeder::PERMISSIONS`:
+`leads.convert`, `customers.view`, `customers.manage`, `drivers.view`, `drivers.manage`, `contracts.view`, `contracts.manage`, `payments.view`, `payments.record`, `sales.view`, `sales.record`.
+
+Default mappings per least privilege:
+
+- **admin** — everything operational (no `roles.manage`, that's super_admin).
+- **manager** — `leads.convert` + read across customers / drivers / contracts / sales. No payment recording.
+- **agent** — `customers.view`, `drivers.view` (to verify identity during intake). No contracts / payments / sales access.
+- **finance** — `contracts.view`, `payments.view` + `payments.record`, `sales.view`. Reads everything money-shaped + records payments.
+- **fleet_ops** — `drivers.view`, `contracts.view` (knows who has which vehicle). No leads / customers / payments.
+- **stakeholder** — read-only across `contracts.view`, `payments.view`, `sales.view`.
+
+### Backend wiring
+
+- `ConvertLeadRequest` validates frequency + installments (W&P only). Authorisation via `$user->can('leads.convert')`.
+- `RecordPaymentRequest` validates against `PaymentMethod` enum. Authorisation via `payments.record`.
+- `LeadConversionController` is single-action; redirects to the new Contract for W&P, back to Lead Show for the others.
+- `ContractController` — index (filter status / type / search), show (with totals + paid pct), recordPayment (creates `Payment`, increments the schedule item, marks contract completed when fully paid).
+- Routes:
+  - `POST leads/{lead:ulid}/convert` — `permission:leads.convert`
+  - `GET contracts` + `GET contracts/{contract:ulid}` — `permission:contracts.view`
+  - `POST contracts/{contract:ulid}/payments` — `permission:payments.record`
+
+### Frontend
+
+- `Leads/Show.vue` — adds a "Convert lead" card in the sidebar (visible when `leads.convert` and lead has a vehicle). W&P opens a dialog for frequency + installments; other types go straight through.
+- `Contracts/Index.vue` — searchable + filterable list. Click row to drill in.
+- `Contracts/Show.vue` — header with totals (total / paid / outstanding + %), schedule list with per-item Pay button, recent payments feed. Payment dialog supports both per-installment and ad-hoc payments.
+- `AppSidebar.vue` — adds "Contracts" workspace entry, gated on `contracts.view`.
+
+### Deferred to follow-up branches
+
+- Customers / Drivers index UIs.
+- Outright sale + rental detail pages (records exist, no drill-in yet).
+- Driver portal (Phase 2c — task #20).
+- Cross-device resume link via email (task #16) bundled with notifications (later phase).
+
+---
+
 ## 2026-06-07 — Role → permissions matrix + PoLP enforcement (feature/role-permissions-matrix)
 
 Replaces every `role:X` middleware check with `permission:Y` middleware, gives super_admin a runtime UI to toggle which permissions each role gets, and codifies the principle of least privilege as a project-wide rule.

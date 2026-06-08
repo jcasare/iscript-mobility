@@ -314,12 +314,78 @@ class LeadController extends Controller
             'statusChanges.changedBy:id,name',
         ]);
 
+        $assignableVehicles = $lead->vehicle_id
+            ? collect()
+            : Vehicle::query()
+                ->where('status', VehicleStatus::Available)
+                ->orderBy('year_made', 'desc')
+                ->orderBy('make')
+                ->limit(50)
+                ->get(['ulid', 'year_made', 'make', 'model', 'trim', 'color', 'vin', 'registration_number', 'price_minor', 'work_and_pay_price_minor', 'currency_code'])
+                ->map(fn (Vehicle $v) => [
+                    'ulid' => $v->ulid,
+                    'label' => trim("{$v->year_made} {$v->make} {$v->model} {$v->trim}"),
+                    'color' => $v->color,
+                    'vin' => $v->vin,
+                    'registration_number' => $v->registration_number,
+                    'price_minor' => $v->price_minor,
+                    'work_and_pay_price_minor' => $v->work_and_pay_price_minor,
+                    'price_currency' => $v->currency_code,
+                ])
+                ->values();
+
         return Inertia::render('Leads/Show', [
             'lead' => $lead,
             'nextAllowed' => collect($lead->status->nextAllowed())
                 ->map(fn (LeadStatus $s) => ['value' => $s->value, 'label' => $s->label()])
                 ->values(),
+            'assignableVehicles' => $assignableVehicles,
         ]);
+    }
+
+    public function assignVehicle(Request $request, Lead $lead): RedirectResponse
+    {
+        $data = $request->validate([
+            'vehicle_ulid' => ['required', 'string', 'exists:vehicles,ulid'],
+        ]);
+
+        $vehicle = Vehicle::where('ulid', $data['vehicle_ulid'])->firstOrFail();
+
+        abort_unless($vehicle->status === VehicleStatus::Available, 422, 'Vehicle is not available.');
+
+        $lead->vehicle_id = $vehicle->id;
+        $lead->save();
+
+        return redirect()->route('leads.show', $lead);
+    }
+
+    public function topUpDownpayment(Request $request, Lead $lead): RedirectResponse
+    {
+        abort_unless($lead->status !== LeadStatus::Converted, 422, 'Lead is already converted; record top-ups on the contract instead.');
+
+        $data = $request->validate([
+            'amount_major' => ['required', 'numeric', 'min:1'],
+        ]);
+
+        $amountMinor = (int) round(((float) $data['amount_major']) * 100);
+
+        $lead->downpayment_minor = (int) ($lead->downpayment_minor ?? 0) + $amountMinor;
+        if (empty($lead->downpayment_currency)) {
+            $lead->downpayment_currency = $lead->monthly_income_currency ?? 'GHS';
+        }
+        $lead->save();
+
+        return redirect()->route('leads.show', $lead);
+    }
+
+    public function unassignVehicle(Lead $lead): RedirectResponse
+    {
+        abort_unless($lead->status !== LeadStatus::Converted, 422, 'Lead is already converted.');
+
+        $lead->vehicle_id = null;
+        $lead->save();
+
+        return redirect()->route('leads.show', $lead);
     }
 
     public function updateStatus(UpdateLeadStatusRequest $request, Lead $lead): RedirectResponse

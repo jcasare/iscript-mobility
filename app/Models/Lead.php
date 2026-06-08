@@ -33,6 +33,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $notes
  * @property string|null $signature_text
  * @property Carbon|null $signed_at
+ * @property int|null $customer_id
  * @property int|null $assigned_to_user_id
  * @property Carbon|null $converted_at
  * @property Carbon|null $rejected_at
@@ -68,6 +69,7 @@ class Lead extends Model
         'emergency_contact_phone',
         'vehicle_preference',
         'vehicle_id',
+        'customer_id',
         'notes',
         'signature_text',
         'signed_at',
@@ -99,6 +101,18 @@ class Lead extends Model
     public function vehicle(): BelongsTo
     {
         return $this->belongsTo(Vehicle::class);
+    }
+
+    /** @return BelongsTo<Customer, $this> */
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(Customer::class);
+    }
+
+    /** @return HasMany<Contract, $this> */
+    public function contracts(): HasMany
+    {
+        return $this->hasMany(Contract::class);
     }
 
     public function statusChanges(): HasMany

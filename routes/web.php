@@ -2,8 +2,10 @@
 
 use App\Http\Controllers\AvatarController;
 use App\Http\Controllers\BugReportController;
+use App\Http\Controllers\ContractController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LeadController;
+use App\Http\Controllers\LeadConversionController;
 use App\Http\Controllers\PublicInventoryController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\StaffController;
@@ -75,7 +77,34 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('leads/{lead:ulid}/status', [LeadController::class, 'updateStatus'])
         ->middleware('permission:leads.update_status')
         ->name('leads.status');
+    Route::post('leads/{lead:ulid}/vehicle', [LeadController::class, 'assignVehicle'])
+        ->middleware('permission:leads.convert')
+        ->name('leads.assign-vehicle');
+    Route::delete('leads/{lead:ulid}/vehicle', [LeadController::class, 'unassignVehicle'])
+        ->middleware('permission:leads.convert')
+        ->name('leads.unassign-vehicle');
+    Route::post('leads/{lead:ulid}/downpayment', [LeadController::class, 'topUpDownpayment'])
+        ->middleware('permission:leads.convert')
+        ->name('leads.downpayment.top-up');
+    Route::post('leads/{lead:ulid}/convert', LeadConversionController::class)
+        ->middleware('permission:leads.convert')
+        ->name('leads.convert');
 });
+
+// ----- Contracts + payments ---------------------------------------------
+Route::middleware(['auth', 'verified', 'permission:contracts.view'])
+    ->group(function () {
+        Route::get('contracts', [ContractController::class, 'index'])->name('contracts.index');
+        Route::get('contracts/{contract:ulid}', [ContractController::class, 'show'])->name('contracts.show');
+    });
+
+Route::middleware(['auth', 'verified', 'permission:payments.record'])
+    ->group(function () {
+        Route::post('contracts/{contract:ulid}/payments', [ContractController::class, 'recordPayment'])
+            ->name('contracts.payments.store');
+        Route::post('contracts/{contract:ulid}/downpayment', [ContractController::class, 'topUpDownpayment'])
+            ->name('contracts.downpayment.top-up');
+    });
 
 // ----- Internal vehicle inventory ---------------------------------------
 Route::middleware(['auth', 'verified', 'permission:vehicles.view'])
